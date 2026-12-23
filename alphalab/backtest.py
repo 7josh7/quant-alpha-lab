@@ -44,7 +44,6 @@ def run(p, decision, cost_bps, borrow_bps=50.0, fill="next_open", excess=False) 
     """fill='next_open': decide at close t, trade at open t+1.
     fill='next_close': decide at close t, trade at close t+1 (for the ETF file, which has closes only).
     excess=True charges longs / credits shorts the cash rate, so results are over cash."""
-    looks.tried(p, decision, fill)
     T, N = p.close.shape
     if fill == "next_open":
         before, after = legs(p)
@@ -83,6 +82,7 @@ def run(p, decision, cost_bps, borrow_bps=50.0, fill="next_open", excess=False) 
         traded[t] = turn[t] * (1 + r1)
         borrow[t] = np.maximum(-W[t], 0).sum() * borrow_bps / 1e4 / 252
         cost[t] = traded[t] * cost_bps / 1e4 + borrow[t]
+    looks.tried(p, decision, fill)
     return Result(p.dates, gross, gross - cost, turn, W, sides, orders, traded, borrow)
 
 
@@ -90,12 +90,12 @@ def run_open_to_close(p, w_open, cost_bps) -> Result:
     """Enter at today's open, leave at today's close. w_open[t] may use today's OPEN but nothing later.
     Optimistic: it assumes you can see the opening price and still trade at it."""
     _, intraday = legs(p)
-    looks.tried(p, w_open, "open_to_close")
     w = np.nan_to_num(w_open)
     intraday = np.nan_to_num(intraday)
     gross = (w * intraday).sum(1)
     orders = np.abs(w)
     turn = 2 * orders.sum(1)
     traded = (orders * (2 + intraday)).sum(1)
+    looks.tried(p, w_open, "open_to_close")
     return Result(p.dates, gross, gross - traded * cost_bps / 1e4, turn, w, _sides(w, intraday),
                   orders, traded, np.zeros_like(gross))

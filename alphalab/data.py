@@ -122,9 +122,10 @@ def load(kind: str, upto: str = "val") -> Panel:
 def open_holdout(kind: str, reason: str) -> Panel:
     """Return the full history and write the look down. Every look makes the holdout less of a holdout."""
     log = ROOT / "results" / "holdout_looks.json"
-    looks = json.loads(log.read_text()) if log.exists() else []
-    looks.append({"when": dt.datetime.now().isoformat(timespec="seconds"), "data": kind, "reason": reason})
-    log.write_text(json.dumps(looks, indent=1))
+    past = json.loads(log.read_text()) if log.exists() else []
+    past.append({"when": dt.datetime.now().isoformat(timespec="seconds"), "data": kind, "reason": reason})
+    log.write_text(json.dumps(past, indent=1))
+    looks.add(f"{kind} with holdout")
     return _load(kind, visible=False)
 
 

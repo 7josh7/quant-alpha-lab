@@ -1,4 +1,4 @@
-"""Run:  python -m unittest discover -s tests -v"""
+"""Run:  python -m pytest -n 4 tests"""
 import json, pathlib, sys, tempfile, unittest
 from unittest.mock import patch
 import numpy as np, pandas as pd
