@@ -45,10 +45,12 @@ def _only_on(w, days):
     w = w.copy(); w[~days] = np.nan; return w
 
 def liquid(p, n):
-    """The n names with the highest trailing 60-day median dollar volume, known at the close of day t."""
-    dv = _roll(p.close * p.volume, 60, "median", 40)
+    """The n names with the highest trailing 60-day median dollar volume, known at the close of day t. For n = (301, 1300), the
+    names with those ranks. Only names with a close that day are ranked."""
+    first, last = n if isinstance(n, tuple) else (1, n)
+    dv = _roll(p.close * p.volume, 60, "median", 40).copy(order="K"); dv[~np.isfinite(p.close)] = np.nan
     rank = pd.DataFrame(-dv).rank(axis=1).to_numpy()
-    return (rank <= n) & np.isfinite(p.close)
+    return np.ascontiguousarray((first <= rank) & (rank <= last))      # a fixed memory order keeps the last digit of later sums
 
 
 def etf_trend(p, lookback=252, vol_days=60):
@@ -104,11 +106,12 @@ def shock_drift(p, sigmas=3.0, hold=20, volume_mult=2.0, universe=300):
     z = r / _lag(_roll(r, 60, "std", 40))
     heavy = p.volume > volume_mult * _lag(_roll(p.volume, 60, "median", 40))
     e = np.where(ok & heavy & (np.abs(z) >= sigmas), np.sign(z), 0.0)
-    return _follow(e, ok, hold)
+    return _follow(e, ok, hold, np.isfinite(p.close))
 
-def _follow(e, ok, hold):
-    """Hold 2% per event for `hold` days, hedge the net with all `ok` stocks, and never exceed gross 1."""
-    held = _roll(e, hold, "sum", 1)
+def _follow(e, ok, hold, alive):
+    """Hold 2% per event for `hold` days, hedge the net with all `ok` stocks, and never exceed gross 1. The events of a stock
+    without a price that day, one that is not `alive`, do not count."""
+    held = _roll(e, hold, "sum", 1).copy(order="K"); held[~alive] = 0      # same memory order, so sums round as they always did
     w = held / 50.0                                   # 2% per event
     w = w - np.where(ok, w.sum(1, keepdims=True) / np.maximum(ok.sum(1, keepdims=True), 1), 0)   # hedge the net
     g = np.abs(w).sum(1, keepdims=True)
@@ -134,10 +137,11 @@ def surprise(p, universe=300):
 def earnings_drift(p, hold=40, min_move=1.0, universe=300, table=None):
     """H9. When a stock moves at least `min_move` usual days on its earnings day, follow it for `hold` days."""
     ok = liquid(p, universe); e = _events(p, table); z = surprise(p, universe)
-    return _follow(np.where(ok & e.visible & e.earnings & (np.abs(z) >= min_move), np.sign(z), 0.0), ok, hold)
+    return _follow(np.where(ok & e.visible & e.earnings & (np.abs(z) >= min_move), np.sign(z), 0.0), ok, hold,
+                   np.isfinite(p.close))
 
 def average_liquid(p, n, returns=None):
-    """Mean return of the n stocks that were liquid at yesterday's close."""
+    """Mean return of the stocks that `liquid(p, n)` picked at yesterday's close."""
     was_liquid = _lag(liquid(p, n).astype(float)) == 1
     r = close_returns(p) if returns is None else returns
     return np.nanmean(np.where(was_liquid, r, np.nan), axis=1)

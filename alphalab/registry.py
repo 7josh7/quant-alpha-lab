@@ -144,7 +144,8 @@ Claim: as H9. Investors take in earnings news slowly, and more slowly where fewe
 Rule and settings: exactly those of H9, with its five settings. What differs is the stocks, the costs, and what is needed because
 stocks can now vanish. QuantConnect's own orders are not used, since a free test may place only 10,000. The program holds a copy of our
 signal, backtest and scoring code and does its own accounting. The log of tries cannot see it, so its tries are added by hand below.
-Prices: QuantConnect's daily prices from 2003, adjusted for splits and dividends, also for dollar volume and the tests below.
+Prices: QuantConnect's daily prices from 2003, adjusted for splits and dividends. The adjustment leaves dollar volume as it was.
+A missing opening price is replaced by the close of that day.
 Stocks: every day, those ranked 301 to 1,300 by median dollar volume over the past 60 days (at least 40 present). They replace the 300
 in every part of the rule. As in the code of study 4, a move is measured against the average of the stocks ranked the day before, and
 the hedge and mark 6 use those ranked the same day. A stock already followed after its earnings is kept if it leaves the ranks.
@@ -152,12 +153,14 @@ the hedge and mark 6 use those ranked the same day. A stock already followed aft
    not on an exchange. The data's other fields are not used, since many hold today's values on past dates.
  - Of those, the 2,500 with the highest dollar volume on the first trading day of each month are added to a list. A stock on the list
    has prices from the next trading day on, never earlier ones, so it can be ranked after 40 days. It stays until its prices end.
- - Its SEC company number, from the company data or else the symbol list, links it to data/releases.txt. A stock without one can be
-   ranked and hedged with, but has no earnings days.
+ - Its SEC company number, from the company data or else the symbol list, links it to data/releases.txt. The number is read again each
+   month, and a release counts if the stock had that number at the latest reading. The first number found also serves earlier days. A
+   stock without a number can be ranked and hedged with, but has no earnings days.
 Earnings day: as in study 4, the first trading day whose 4 pm close came after the filing.
 Costs: 15 bp each way, three times what we charge the 300 largest, for wider spreads and more market impact. 100 bp a year to borrow,
 twice as much, since fewer shares of smaller companies are held by lenders. Both are judgements. The break-even cost is printed, so another view of costs can be checked.
 A day without a price, with prices later: the last close stands in for it, so a position is kept and the move on return counts.
+A trade due on such a day is made at that last close.
 When prices end before 2020-12-31: every position in the stock, hedge included, is closed at its last close, the usual cost is charged,
 and its earnings moves no longer count. If the last close is below half the highest close of the 120 trading days up to it, the company
 counts as failed: a long position loses another 55% of its value on the next trading day. That is the loss Shumway and Warther (1999)
@@ -173,7 +176,7 @@ and had an earnings release in the past 365 days.
  E. In dev and in val, the average size of the daily return of seen stocks, up or down, is at least 2 times as large on earnings days as
     on their other days (2.7 and 2.9 for study 4's stocks).
  F. Of the stocks that were ranked at some time and failed, at least 60% had an earnings release in the 365 days up to their last price.
-    Otherwise the missing links would be mostly failed companies, the very ones this study is for.
+    Otherwise the missing links would be mostly failed companies, the very ones this study is for. If none failed, the check fails.
 Only a fault in reading the data may be repaired after a failed check. If a fault in the program is found after profits were seen, it is
 described, both results are kept, the later one counts, and its 8 tries are added to the 79. Every run is noted in issue 48. If a check
 keeps failing, the idea stays untested here, and the user decides what comes next.
@@ -181,7 +184,8 @@ Periods: dev is 2004-2015, val is 2016-2020. 2021 on stays sealed: the program's
 it, the earnings table ends there, and the program stops if any date it holds is later.
 Pass marks: 1 to 6 as registered for H9 in study 4, with the default setting and after all costs above. In mark 5 beta is to the average
 ranked stock. Mark 6 compares earnings days with other days of seen stocks. If a stock's prices end during the holding time, mark 6 uses
-its last close, less 55% if it failed, on both sides of the comparison and in the average.
+its last close, less 55% if it failed, on both sides of the comparison and in the average. A move counts only if the stock still has
+a price the next day.
 The luck hurdle counts 79 tries: the 71 of study 4 and 8 here (5 settings, mark 6, and the two sums of the comparison below). Its spread
 comes from the dev Sharpes of studies 1 and 3 and of the five settings here, the same recipe as in study 4.
 Comparison, not part of the verdict: the default setting on ranks 1 to 300 at study 4's costs, with its own mark 6 and the same treatment
@@ -191,4 +195,7 @@ What follows once it is scored: all marks met, a second builder repeats it and t
 the user decides whether data we can keep are worth paying for. Anything else, H9 is dropped, and no other ranks, costs or settings
 are tried on it."""
 STUDY5_TRIES = 79
-STUDY5_SETUP = dict(ranks=(301, 1300), listed=2500, cost_bps=15, borrow_bps=100, failed_below=.5, failed_days=120, failed_loss=.55)
+STUDY5_SETUP = dict(ranks=(301, 1300), listed=2500, cost_bps=15, borrow_bps=100, failed_below=.5, failed_days=120, failed_loss=.55,
+                    comparison=(300, 5, 50))             # ranks, cost and borrow cost of the comparison
+STUDY5_CHECKS = dict(known={"LEH": 2008, "BSC": 2008, "CFC": 2008, "CC": 2008, "BBI": 2010, "RSH": 2015, "SUNE": 2016, "SHLD": 2018},
+                     known_least=7, full_days=.99, seen=.8, releases=(3, 5.5), move=2, linked=.6)

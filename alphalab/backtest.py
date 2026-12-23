@@ -40,10 +40,11 @@ def close_returns(p):
     return r
 
 
-def run(p, decision, cost_bps, borrow_bps=50.0, fill="next_open", excess=False) -> Result:
+def run(p, decision, cost_bps, borrow_bps=50.0, fill="next_open", excess=False, long_loss=None) -> Result:
     """fill='next_open': decide at close t, trade at open t+1.
     fill='next_close': decide at close t, trade at close t+1 (for the ETF file, which has closes only).
-    excess=True charges longs / credits shorts the cash rate, so results are over cash."""
+    excess=True charges longs / credits shorts the cash rate, so results are over cash.
+    long_loss[t]: the share of a long position in each stock lost overnight before day t, when its company has failed."""
     T, N = p.close.shape
     if fill == "next_open":
         before, after = legs(p)
@@ -62,8 +63,9 @@ def run(p, decision, cost_bps, borrow_bps=50.0, fill="next_open", excess=False) 
     for t in range(1, T):
         if fill == "next_close":
             W[t] = h
-        r1 = h @ before[t]
-        sides[t] = _sides(h, before[t])
+        lost = np.maximum(h, 0) @ long_loss[t] if long_loss is not None else 0.0
+        r1 = h @ before[t] - lost
+        sides[t] = _sides(h, before[t]) - (lost, 0.0)
         h = h * (1 + before[t]) / (1 + r1)
         target = decision[t - 1]
         if np.isfinite(target).any():

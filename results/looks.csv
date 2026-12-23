@@ -76,3 +76,6 @@ first_seen,script,prices,positions
 2026-12-23,study4.py,stocks,19d6bdb0609d
 2026-12-23,study4.py,stocks,7de315645811
 2026-12-23,study4.py,stocks,5d076e4dcde5
+2026-12-23,same.py (outside),stocks,
+2026-12-23,quantconnect/rehearsal_data.py,stocks,
+2026-12-23,ranks.py (outside),stocks,

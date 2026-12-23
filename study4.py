@@ -56,6 +56,31 @@ def own_marks(base, similar, every=None):
     return marks
 
 
+def table(rows, per):
+    """The scores of each setting in each period, as text."""
+    out = [f"{'setting':42}period days{'gross Sharpe [90%]':>22}{'net Sharpe [90%]':>22}{'net/yr':>8}{'worst fall':>12}"
+           f"{'beta':>7}{'break-even':>12}"]
+    for r in rows:
+        for q in per:
+            x = r[q]; label = ", ".join(f"{k} {v}" for k, v in r["params"].items()) if q == "dev" else ""
+            out.append(f"{label:42}{q:6}{x['days']:5}{stats.format_sharpe(x['sharpe_gross'], x['sharpe_gross_90']):>22}"
+                       f"{stats.format_sharpe(x['sharpe_net'], x['sharpe_net_90']):>22}{x['ann_net']:8.1%}{x['maxdd']:12.1%}"
+                       f"{x['beta']:7.2f}{x['breakeven_bps']:9.1f} bp")
+    return "\n".join(out)
+
+
+def verdict(checks):
+    """Missing only mark 4, the luck hurdle, makes a lead."""
+    missed = [k for k, ok in checks.items() if not ok]
+    return "PASS" if not missed else "fail, but a lead" if all(k[0] == "4" for k in missed) else "fail"
+
+
+def compared(similar, a, b):
+    """What `matched` found in each period, as text."""
+    return "; ".join(f"{q} {a} {x[0]:+.1f} bp, {b} {x[1]:+.1f} bp, difference {x[0] - x[1]:+.1f} [{x[2]:+.1f}, {x[3]:+.1f}]"
+                     for q, x in similar.items())
+
+
 if __name__ == "__main__":
     check_tries(); said = []
     def print(text): builtins.print(text); said.append(text)
@@ -87,22 +112,12 @@ if __name__ == "__main__":
         checks = {**stats.gate(own[0]["dev"]["sharpe_net"], own[0]["val"]["sharpe_net"], [r["dev"]["sharpe_net"] for r in own[1:]],
                                dsr, trials, STUDY4_TRIES), **own_marks(own[0], similar, every)}
         print(f"\n{name}: {idea.claim}\nMembership {idea.direction}: {idea.reason}\n")
-        print(f"{'setting':42}period days{'gross Sharpe [90%]':>22}{'net Sharpe [90%]':>22}{'net/yr':>8}{'worst fall':>12}"
-              f"{'beta':>7}{'break-even':>12}")
-        for r in rows:
-            for q in per:
-                x = r[q]; label = ", ".join(f"{k} {v}" for k, v in r["params"].items()) if q == "dev" else ""
-                print(f"{label:42}{q:6}{x['days']:5}{stats.format_sharpe(x['sharpe_gross'], x['sharpe_gross_90']):>22}"
-                      f"{stats.format_sharpe(x['sharpe_net'], x['sharpe_net_90']):>22}{x['ann_net']:8.1%}{x['maxdd']:12.1%}"
-                      f"{x['beta']:7.2f}{x['breakeven_bps']:9.1f} bp")
-        print(f"\nProfit per move over {hold} days, same mix of sizes, before costs: " + "; ".join(
-            f"{q} {a} {similar[q][0]:+.1f} bp, {b} {similar[q][1]:+.1f} bp, "
-            f"difference {similar[q][0] - similar[q][1]:+.1f} [{similar[q][2]:+.1f}, {similar[q][3]:+.1f}]" for q in per))
+        print(table(rows, per))
+        print(f"\nProfit per move over {hold} days, same mix of sizes, before costs: " + compared(similar, a, b))
         print("\nDefault setting by year, net: " + "  ".join(
             f"{y} {np.prod(1 + net[scored & (p.dates.year == y)]) - 1:+.1%}" for y in np.unique(p.dates.year[scored])))
         print("\nPass marks\n" + "\n".join(f"  {'yes' if ok else 'NO ':4}{k}" for k, ok in checks.items()))
-        missed = [k for k, ok in checks.items() if not ok]
-        print("\nVerdict: " + ("PASS" if not missed else "fail, but a lead" if all(k[0] == "4" for k in missed) else "fail"))
+        print("\nVerdict: " + verdict(checks))
         out[name] = {"rows": rows, "trials": trials, "tries": STUDY4_TRIES, "dsr": dsr, "similar": similar, "checks": {k: bool(x) for k, x in checks.items()}}
     with open("results/study4.json", "w") as f: json.dump(out, f, indent=1)
     with open("results/study4.txt", "w", encoding="utf-8") as f: f.write("\n".join(said) + "\n")

@@ -159,6 +159,7 @@ The environment lives in `.venv` (Python 3.12, from Anaconda). It does not touch
     python -m alphalab.filings                 # company filing times from the SEC; needs the SEC_CONTACT setting
     python -m alphalab.releases                # earnings dates by company number, from the SEC's bulk file (1.6 GB)
     python study4.py                           # moves without news, and moves on earnings days
+    python quantconnect/build.py               # write quantconnect/study5_paste.py, which runs on QuantConnect only
     python diagnose.py ; python diagnose_gap.py
     jupyter lab                                # notebooks
 
@@ -176,6 +177,11 @@ If you have only the full files, run `python -m alphalab.data split` once.
 
 The books' QuantConnect examples (`from AlgorithmImports import *`) do not run in this environment. They need a free
 QuantConnect account, which you create yourself.
+
+Study 5 is registered but has not run. It asks whether H9 works on smaller stocks when companies that failed are included, so it needs
+QuantConnect's prices. `quantconnect/study5_paste.py` is pasted into their web editor and run there by hand. It holds copies of the
+lab's own functions, made by `build.py`, so change those and never the file. `quantconnect/rehearsal_data.py` turns our prices into the
+format of their open-source engine, to rehearse the program here.
 
 Read in this order: `registry.py`, `backtest.py`, `signals.py`, `stats.py`, `corrective.py`.
 
