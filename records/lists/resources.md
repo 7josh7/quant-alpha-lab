@@ -30,8 +30,13 @@ longer answers and the Godot Finance address now leads to an unrelated currency-
 
 ### Sharadar US stock prices
 
-Daily US prices that include delisted companies, from the 1990s on according to its site. The home page shows no price.
-I did not find out whether its opening price is the official auction price, which the planned H4 study needs.
+Daily US prices from December 1997, delisted companies included. Its pages, read on 2026-12-23, give these terms for personal use
+and full history: prices alone $299 a year, or $499 with fundamentals and the dates and types of company filings. A yearly plan
+lets you keep what you downloaded. The open is the "official exchange opening price"; the pages do not say if that is the auction.
+They do not say why or when a company was delisted, so the loss at the end of a failed company needs checking.
+
+Norgate Platinum costs $630 a year and goes back to 1990. Its open is the first price from any venue, which is wrong for H4, and
+exported data must be deleted when the subscription ends. EODHD costs $199 a year but does not say how far back delisted companies go.
 
 - Source: QT ch. 3, Table 3.1 ([record](../qt-03.md))
 - Helps with: platform
@@ -77,7 +82,7 @@ anything that a plain mix of these would not.
 ### QuantConnect's free plan
 
 Tests run on their servers, on daily, hourly or minute prices, with no stated limit on their number. Their main US stock data goes back
-to 1998 and includes delisted companies. Two catches: the pages do not say outright that the free plan uses that data, and
+to 1998 and includes delisted companies. The data page lists its use on their servers as free. One catch:
 a free test may place at most 10,000 orders. H4 trades far more than that. The prices themselves cannot be taken away for free.
 
 - Source: HOAIT ch. 1, Assets and Derivatives; its pricing and data pages, read on 2026-12-23 ([record](../hoait-01.md))

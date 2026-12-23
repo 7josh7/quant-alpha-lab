@@ -45,7 +45,7 @@ Rejected: checked, and it changes nothing in tests that use daily prices.
 - Link status: works
 
 Tests run on their servers, on daily, hourly or minute prices, with no stated limit on their number. Their main US stock data goes back
-to 1998 and includes delisted companies. Two catches: the pages do not say outright that the free plan uses that data, and
+to 1998 and includes delisted companies. The data page lists its use on their servers as free. One catch:
 a free test may place at most 10,000 orders. H4 trades far more than that. The prices themselves cannot be taken away for free.
 
 ### Decide later: Use QuantConnect as the test without missing companies?
