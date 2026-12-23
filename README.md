@@ -43,6 +43,25 @@ versions, which is itself a warning.
 - Its profit leans on trades filled at the day's low or high. Such trades win by construction, so this does not prove
   the data is bad, but Yahoo opening prices cannot show we would have got those fills.
 
+## What the averages hide
+
+[The full tables](results/profile.txt) give net Sharpe by calendar year and the side and capital figures for
+both periods. Months and drawdowns span dev and val together after warm-up. A month counts if its compounded
+net return is positive. Days under water count consecutive closes below the previous peak, even at the end.
+
+| Idea | Months up | Longest under water (trading days) | Val gross long / short per year | Val capital, median / 5th percentile ($M) |
+|---|---:|---:|---:|---:|
+| H1 | 53.3% | 738 | 1.72% / -2.43% | — |
+| H2 | 26.8% | 4,945 | 13.32% / -6.85% | 48.78 / 24.31 |
+| H3 | 50.2% | 2,280 | 9.03% / -4.59% | 379.75 / 252.99 |
+| H4 | 62.3% | 1,308 | -2.21% / 24.80% | 7.60 / 2.47 |
+| H5 | 53.1% | 3,140 | 8.76% / -10.63% | 137.35 / 97.80 |
+| H6 | 43.9% | 4,854 | 5.17% / -8.19% | 103.32 / 50.59 |
+
+Gross contributions are daily averages times 252. H1 charges longs and credits shorts for cash after the trade.
+On stock order days, capital is the amount at which any order first reaches 1% of that stock's average daily
+dollar volume over the previous 20 trading days. H4 counts entries only.
+
 ## What flatters these numbers
 - The stock file holds only companies in the S&P 500 in 2025. Equal-weighting them earns 17.2% a year for 2007-2020;
   the real index fund earned 10.7%. Part of that is equal weighting, much of it is hindsight.
@@ -74,8 +93,9 @@ sides of each trade (QT ch. 3, Example 3.3). We cannot measure it from this file
 The environment lives in `.venv` (Python 3.12, from Anaconda). It does not touch your other environments.
 
     .venv\Scripts\activate                     # PowerShell; do this first in every new terminal
-    python -m pytest -n 4 tests                # 76 tests, including look-ahead tests
+    python -m pytest -n 4 tests                # 88 tests, including look-ahead tests
     python study1.py                           # the six ideas
+    .venv/Scripts/python.exe profile_ideas.py  # rebuild results/profile.txt
     python study2.py                           # corrective AI
     python diagnose.py ; python diagnose_gap.py
     jupyter lab                                # notebooks
@@ -93,7 +113,7 @@ QuantConnect account, which you create yourself.
 Read in this order: `registry.py`, `backtest.py`, `signals.py`, `stats.py`, `corrective.py`.
 
 ## Work through it with the books
-Notes on both books are in `BOOK_NOTES.md`. Do the exercise before moving on. Each needs a few lines of code.
+Start with `records/`; older notes on HOAIT are still in `BOOK_NOTES.md`. Do the exercise before moving on. Each needs a few lines of code.
 
 | Step | Read | Look at | Exercise |
 |---|---|---|---|

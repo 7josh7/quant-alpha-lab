@@ -1,0 +1,50 @@
+Study 1 defaults after warm-up. Gross returns are daily means x 252, rounded separately.
+H1 charges cash to longs and credits shorts at post-trade weights.
+Capital ($M) on order days when the first stock reaches 1% of its prior 20-day mean
+dollar volume. Orders use drifted weights. H4 counts entries only.
+
+Idea               Period      Long     Short     Gross  Median $M      P5 $M
+H1_etf_trend       dev        3.58%     0.04%     3.62%          -          -
+H1_etf_trend       val        1.72%    -2.43%    -0.71%          -          -
+H2_reversal_1d     dev       12.70%    -4.00%     8.71%      15.89       1.87
+H2_reversal_1d     val       13.32%    -6.85%     6.47%      48.78      24.31
+H3_reversal_5d     dev        9.75%    -3.65%     6.10%     122.90      15.38
+H3_reversal_5d     val        9.03%    -4.59%     4.43%     379.75     252.99
+H4_gap_reversal    dev       48.37%    19.48%    67.85%       2.18       0.32
+H4_gap_reversal    val       -2.21%    24.80%    22.60%       7.60       2.47
+H5_momentum_12_1   dev        7.26%    -6.76%     0.50%      44.92       4.63
+H5_momentum_12_1   val        8.76%   -10.63%    -1.87%     137.35      97.80
+H6_shock_drift     dev        8.60%    -8.61%    -0.01%      31.31       4.43
+H6_shock_drift     val        5.17%    -8.19%    -3.03%     103.32      50.59
+
+Net over dev and val together, including unfinished drawdowns.
+Idea                Months up    Longest under water (days)
+H1_etf_trend            53.3%                           738
+H2_reversal_1d          26.8%                          4945
+H3_reversal_5d          50.2%                          2280
+H4_gap_reversal         62.3%                          1308
+H5_momentum_12_1        53.1%                          3140
+H6_shock_drift          43.9%                          4854
+
+Net Sharpe by calendar year (first scored year may be partial).
+Year       H1       H2       H3       H4       H5       H6
+2001        -    -0.49     0.73     2.81     0.10    -0.85
+2002        -    -0.22     1.24    -0.42     1.26    -0.35
+2003        -    -2.67     0.26     1.34    -1.04     1.13
+2004        -    -1.75     0.08     0.94     0.26     0.21
+2005        -    -1.75     0.68     1.43     0.96     0.81
+2006        -    -1.99     0.58     4.28    -0.63    -0.31
+2007        -    -4.00     1.39     6.43     2.36    -1.55
+2008     0.77     0.90     0.90     3.03    -0.58    -1.97
+2009    -0.56     0.74     0.45     0.91    -1.24     1.23
+2010     0.88    -1.26     0.48     1.81     0.74    -0.05
+2011     0.03    -2.24     0.46     0.22    -0.34     0.20
+2012     1.65    -3.84    -1.89     2.54    -0.20     0.24
+2013     1.56    -4.35    -0.61     3.30     1.51     0.87
+2014     0.64    -4.82    -0.55     6.17    -0.23    -1.44
+2015     0.22    -2.67    -0.55     1.48     1.04    -1.78
+2016    -0.83    -2.19    -0.66    -1.26    -1.74    -1.28
+2017     1.68    -3.32    -0.68    -0.21    -0.11    -0.68
+2018    -0.82    -1.17     0.61    -0.60     0.41    -1.83
+2019     0.11    -2.33    -0.54    -0.37    -0.65    -2.26
+2020    -0.68    -0.39     0.62     2.18     0.18    -0.25
