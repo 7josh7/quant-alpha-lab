@@ -68,12 +68,15 @@ def reversal_multi(p, lookback=5, universe=300):
     ok = liquid(p, universe)
     return _fade(p, lookback, ok, ok)
 
-def _fade(p, lookback, ok, trade):
-    """Fade each move against the average of the `ok` stocks, but only in the `trade` ones."""
+def stretch(p, lookback, ok):
+    """How far each stock moved in `lookback` days against the average of the `ok` stocks, in usual moves of that length."""
     r = close_returns(p)
     r = r - np.nanmean(np.where(ok, r, np.nan), axis=1, keepdims=True)
-    z = _roll(r, lookback, "sum") / (_roll(r, 60, "std", 40) * np.sqrt(lookback))
-    w = _unit(np.where(trade, -np.clip(z, -3, 3), np.nan))
+    return _roll(r, lookback, "sum") / (_roll(r, 60, "std", 40) * np.sqrt(lookback))
+
+def _fade(p, lookback, ok, trade):
+    """Fade each move against the average of the `ok` stocks, but only in the `trade` ones."""
+    w = _unit(np.where(trade, -np.clip(stretch(p, lookback, ok), -3, 3), np.nan))
     return _roll(w, lookback, "mean", 1)
 
 def gap_reversal(p, threshold=1.0, universe=300):
@@ -115,20 +118,23 @@ def _events(p, table):
     return filings.events(p, filings.load() if table is None else table)
 
 def quiet_reversal(p, lookback=5, universe=300, moves="quiet", table=None):
-    """H8. H3, but only where the company filed no news during the move. For comparison, moves="news" trades
-    only the others and moves="all" both. Stocks whose filings we cannot see are never traded."""
+    """H8. H3, but only where the company filed no news during the move. For comparison, moves="all" fades every move.
+    Stocks whose filings we cannot see are never traded."""
     ok = liquid(p, universe); e = _events(p, table)
-    recent = _roll(e.news.astype(float), lookback, "max", 1) == 1
-    return _fade(p, lookback, ok, ok & e.visible & {"quiet": ~recent, "news": recent, "all": True}[moves])
+    return _fade(p, lookback, ok, ok & e.visible & {"quiet": ~recent_news(e, lookback), "all": True}[moves])
 
-def earnings_drift(p, hold=40, min_move=1.0, universe=300, moves="earnings", table=None):
-    """H9. When a stock moves at least `min_move` usual days on its earnings day, follow it for `hold` days.
-    For comparison, moves="other" follows moves of the same size on all other days."""
-    ok = liquid(p, universe); e = _events(p, table)
+def recent_news(e, days):
+    return _roll(e.news.astype(float), days, "max", 1) == 1
+
+def surprise(p, universe=300):
+    """Today's move against the average liquid stock, in usual days of the 60 before it."""
     r = close_returns(p) - average_liquid(p, universe)[:, None]
-    z = r / _lag(_roll(r, 60, "std", 40))
-    day = e.earnings if moves == "earnings" else ~e.earnings
-    return _follow(np.where(ok & e.visible & day & (np.abs(z) >= min_move), np.sign(z), 0.0), ok, hold)
+    return r / _lag(_roll(r, 60, "std", 40))
+
+def earnings_drift(p, hold=40, min_move=1.0, universe=300, table=None):
+    """H9. When a stock moves at least `min_move` usual days on its earnings day, follow it for `hold` days."""
+    ok = liquid(p, universe); e = _events(p, table); z = surprise(p, universe)
+    return _follow(np.where(ok & e.visible & e.earnings & (np.abs(z) >= min_move), np.sign(z), 0.0), ok, hold)
 
 def average_liquid(p, n, returns=None):
     """Mean return of the n stocks that were liquid at yesterday's close."""

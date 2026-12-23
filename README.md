@@ -135,6 +135,8 @@ The environment lives in `.venv` (Python 3.12, from Anaconda). It does not touch
     .venv/Scripts/python.exe profile_ideas.py  # rebuild results/profile.txt
     python study2.py                           # corrective AI
     python study3.py                           # calm stocks against wild ones
+    python -m alphalab.filings                 # company filing times from the SEC; needs the SEC_CONTACT setting
+    python study4.py                           # moves without news, and moves on earnings days
     python diagnose.py ; python diagnose_gap.py
     jupyter lab                                # notebooks
 
@@ -157,11 +159,11 @@ Start with `records/`, which covers both books. Do the exercise before moving on
 
 | Step | Read | Look at | Exercise |
 |---|---|---|---|
-| 1 | QT 1-2; HOAIT 3 | `registry.py` | Write your own idea as "a change in X leads to Y because Z". Add it as H8 before running anything. |
+| 1 | QT 1-2; HOAIT 3 | `registry.py` | Write your own idea as "a change in X leads to Y because Z". Add it as H10 before running anything. |
 | 2 | QT 3; HOAIT 2 (look-ahead) | `backtest.py`, `tests/` | Remove the one-day delay in `run` and see which tests catch it. Note how far H2's Sharpe jumps. |
 | 3 | QT 3 (costs, sample size) | `diagnose.py` | Find the cost at which H3 breaks even in val. Compare it with your broker's real costs. |
 | 4 | HOAIT 2 (sensitivity), QT 3 (snooping) | `stats.py`, `study1.py` | Test 100 random signals. Compare the best one with `luck_hurdle`. |
-| 5 | QT 7 (reversion, momentum, exits) | `signals.py` | Run your H8. Record the result, pass or fail. |
+| 5 | QT 7 (reversion, momentum, exits) | `signals.py` | Run your H10. Record the result, pass or fail. |
 | 6 | QT 6 (Kelly, risk) | `stats.py` | Compute half-Kelly leverage for H3 from dev. What drawdown would val have given you? |
 | 7 | HOAIT 4-5 | `corrective.py` | Replace the trees with logistic regression. If it does as well, prefer it. |
 | 8 | HOAIT 6, examples 3, 4, 10, 13 | your notes | For each: what is the baseline, how many settings were tried, what is out of sample? Example 13 is long-only as coded. |

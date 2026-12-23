@@ -75,7 +75,7 @@ def gate(dev, val, near, dsr, trials, tries=None):
         "2. val Sharpe at least 0.3": val >= .3,
         "3. at least 70% of neighbours positive in dev": np.mean([x > 0 for x in near]) >= .7,
         f"4. deflated Sharpe at least 0.95 (it is {dsr:.2f}, hurdle {luck_hurdle(trials, tries):.2f}, "
-        f"{tries or len(trials)} settings)": dsr >= .95}
+        f"{f'{tries} tries' if tries else f'{len(trials)} settings'})": dsr >= .95}
 
 
 def summary(res, m):

@@ -12,16 +12,15 @@ def filed(p, *rows):
 
 def test_quiet_reversal_leaves_a_stock_alone_for_five_days_after_news():
     p = fake(T=200); t = filed(p, ("S3", 150, False), ("S4", 150, False))    # two, so one can be bought and one sold
-    quiet, news, every = (sg.quiet_reversal(p, moves=m, table=t)[:, 3] for m in ("quiet", "news", "all"))
+    quiet, every = (sg.quiet_reversal(p, moves=m, table=t)[:, 3] for m in ("quiet", "all"))
     # Five slices are held. From day 154 all five were chosen with the filing in view; on day 155 one was not.
     assert quiet[149] != 0 and quiet[153] != 0 and quiet[154] == 0 and quiet[155] != 0
-    assert news[149] == 0 and news[158] != 0 and news[159] == 0
     assert (every[150:160] != 0).all()
 
 
 def test_quiet_reversal_never_trades_a_stock_whose_filings_we_cannot_see():
     p = fake(T=200)
-    for m in ("quiet", "news", "all"):
+    for m in ("quiet", "all"):
         assert (sg.quiet_reversal(p, moves=m, table=filed(p))[:, 39] == 0).all()
 
 
@@ -41,11 +40,9 @@ def test_earnings_drift_follows_the_move_for_the_days_it_should():
         assert (w[149] == 0).all() and (w[153] == 0).all()
 
 
-def test_earnings_drift_tells_earnings_from_other_big_moves():
-    p = jump(150, .10); earn, none = filed(p, ("S3", 150, True)), filed(p, ("S3", 150, False))
-    assert (sg.earnings_drift(p, table=none) == 0).all()
-    assert (sg.earnings_drift(p, moves="other", min_move=5, table=earn) == 0).all()
-    np.testing.assert_allclose(sg.earnings_drift(p, hold=3, moves="other", min_move=5, table=none)[150, 3], .0195)
+def test_earnings_drift_ignores_other_big_moves():
+    p = jump(150, .10)
+    assert (sg.earnings_drift(p, table=filed(p, ("S3", 150, False))) == 0).all()
 
 
 def test_luck_hurdle_counts_tries_beyond_the_listed_ones():
@@ -59,9 +56,8 @@ def test_luck_hurdle_counts_tries_beyond_the_listed_ones():
 def test_cutting_the_data_changes_no_earlier_decision():
     p = fake(T=300); g = np.random.default_rng(1)
     t = filed(p, *[(f"S{g.integers(39)}", int(g.integers(1, 300)), bool(g.integers(2))) for _ in range(300)])
-    for f, modes in ((sg.quiet_reversal, ("quiet", "news", "all")), (sg.earnings_drift, ("earnings", "other"))):
-        for m in modes:
-            full = f(p, moves=m, table=t)
-            for n in (199, 200, 299):
-                assert np.abs(full[n - 1]).sum() > 0
-                np.testing.assert_allclose(f(p.head(n), moves=m, table=t), full[:n], atol=1e-12)
+    for f in (sg.quiet_reversal, lambda p, table: sg.quiet_reversal(p, moves="all", table=table), sg.earnings_drift):
+        full = f(p, table=t)
+        for n in (199, 200, 299):
+            assert np.abs(full[n - 1]).sum() > 0
+            np.testing.assert_allclose(f(p.head(n), table=t), full[:n], atol=1e-12)
