@@ -62,8 +62,16 @@ def download(names, folder=FOLDER, get=fetch):
     return [n for n in names if n not in cik]
 
 
+def company_news(part):
+    """The 8-Ks (company news) up to 2020 in one SEC list of filings that carry a time of day, in New York time."""
+    t = pd.DataFrame({k: part[k] for k in ("form", "acceptanceDateTime", "items")}); t = t[t.form == "8-K"]
+    t["time"] = pd.to_datetime(t.acceptanceDateTime, utc=True).dt.tz_convert("America/New_York").dt.tz_localize(None)
+    t["earnings"] = [bool({"2.02", "12"} & set(x.split(","))) for x in t["items"]]     # 12 was the code until 2004
+    return t[(t.time != t.time.dt.normalize()) & (t.time < pd.Timestamp(data.PERIODS["val"][1]) + pd.Timedelta(days=1))]
+
+
 def table(names, folder=FOLDER):
-    """Every 8-K (company news) up to 2020 that carries a time of day, in New York time."""
+    """The `company_news` of the named stocks."""
     read = lambda name: json.loads((folder / name).read_bytes())
     cik, end = {x["ticker"]: x["cik_str"] for x in read("tickers.json").values()}, data.PERIODS["val"][1]
     parts = []
@@ -71,11 +79,8 @@ def table(names, folder=FOLDER):
         if n not in cik: continue
         h = read(f"CIK{cik[n]:010d}.json")["filings"]
         for part in [h["recent"]] + [read(x["name"]) for x in h["files"] if x["filingFrom"] <= end]:
-            parts.append(pd.DataFrame({k: part[k] for k in ("form", "acceptanceDateTime", "items")}).assign(name=n))
-    t = pd.concat(parts); t = t[t.form == "8-K"]
-    t["time"] = pd.to_datetime(t.acceptanceDateTime).dt.tz_convert("America/New_York").dt.tz_localize(None)
-    t["earnings"] = [bool({"2.02", "12"} & set(x.split(","))) for x in t["items"]]     # 12 was the code until 2004
-    t = t[(t.time != t.time.dt.normalize()) & (t.time < pd.Timestamp(end) + pd.Timedelta(days=1))]
+            parts.append(company_news(part).assign(name=n))
+    t = pd.concat(parts)
     return t.sort_values(["name", "time"])[["name", "time", "earnings"]].reset_index(drop=True)
 
 

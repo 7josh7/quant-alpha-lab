@@ -157,6 +157,7 @@ The environment lives in `.venv` (Python 3.12, from Anaconda). It does not touch
     python study2.py                           # corrective AI
     python study3.py                           # calm stocks against wild ones
     python -m alphalab.filings                 # company filing times from the SEC; needs the SEC_CONTACT setting
+    python -m alphalab.releases                # earnings dates by company number, from the SEC's bulk file (1.6 GB)
     python study4.py                           # moves without news, and moves on earnings days
     python diagnose.py ; python diagnose_gap.py
     jupyter lab                                # notebooks
@@ -167,6 +168,9 @@ To rebuild `.venv` from scratch: `C:\Users\djfre\anaconda3\python.exe -m venv .v
 `pip install -r requirements.lock.txt` (exact versions used here). `requirements-deep.txt` lists the large
 deep-learning packages; they are not installed. `data/` holds a ready cache, so `../LCC-QWIM` and the Fed yield file in
 `../numeraxial` are needed only to rebuild it with `python -m alphalab.data`.
+`data/releases.txt` holds the time of 347,292 earnings filings by 11,971 companies through 2020, failed ones included. A joint filing
+of a parent and its subsidiary counts once for each. It comes from public SEC filings and starts in July 2003, when earnings news got
+its own code. To rebuild it, first save the file named at the top of `alphalab/releases.py`.
 Studies read only `stocks_visible.npz` and `etfs_visible.npz`. Both end on 2020-12-31.
 If you have only the full files, run `python -m alphalab.data split` once.
 
