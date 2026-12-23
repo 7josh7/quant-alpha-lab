@@ -116,6 +116,76 @@ Every idea must name who loses and why they will go on losing. Use it as the fir
 - Source: QT ch. 8, Can Independent Traders Succeed ([record](../qt-08.md))
 - Helps with: both
 
+### Two Googles before 2014
+
+Drop GOOG before 3 April 2014, the first day class C traded. A ticket covers it.
+
+- Source: HOAIT ch. 1, Security Identifiers ([record](../hoait-01.md))
+- Helps with: platform
+
+### Every neighbour agrees
+
+Neighbours stay in the gate as one test of four. Passing it is never evidence on its own.
+
+- Source: HOAIT ch. 2, Parameter Sensitivity Testing ([record](../hoait-02.md))
+- Helps with: both
+
+### A 42% chance of a great strategy
+
+Always show the deflated Sharpe, which counts the settings tried, and never a PSR alone.
+
+Exercise: beyond the lookback of 5: 300 stocks, the 60-day volatility, the cut at 3, equal slices, daily trading, trading at the next open,
+the start date and the 5 bp cost. The cut at 3 could go. The 300 could be replaced by a cost limit: trade every stock whose
+spread is below some share of the expected gain.
+
+- Source: HOAIT ch. 2, Parameter Sensitivity Testing ([record](../hoait-02.md))
+- Helps with: both
+
+### Predicting tomorrow's price
+
+Models predict returns, never prices. Each result is shown next to the simplest rival, on the same days.
+
+- Source: HOAIT ch. 3, Case Study 1 ([record](../hoait-03.md))
+- Helps with: both
+
+### 74% right on pure noise
+
+Split by date, leave a gap as long as the prediction reaches, and run any new model on random prices first.
+It must score about 50%.
+
+- Source: HOAIT ch. 4, Splitting of Dataset ([record](../hoait-04.md))
+- Helps with: both
+
+### The outlier rule that never fires
+
+Measure outliers against the median, or leave the suspect value out when you compute the spread. Our
+own volatility inputs already use only earlier days.
+
+- Source: HOAIT ch. 4, Using Z-score to Identify Outliers ([record](../hoait-04.md))
+- Helps with: platform
+
+### Half of the spread is missing
+
+A step that deletes data must report how much it deleted.
+
+- Source: HOAIT ch. 4, Identification of Cointegrated Time Series ([record](../hoait-04.md))
+- Helps with: platform
+
+### The regime model that knew
+
+Any fitted label must come from past days only. Our cut-off test catches this mistake, because
+smoothed labels move when later days are removed. So run it on every model, not only on trading rules.
+
+- Source: HOAIT ch. 5, Hidden Markov Models; also Markov Switching Dynamic Regression ([record](../hoait-05.md))
+- Helps with: both
+
+### The curve it could not continue
+
+"tested out of sample" counts only when every test day comes after every training day.
+
+- Source: HOAIT ch. 5, Support Vector Machines Regression with Wavelet Forecasting ([record](../hoait-05.md))
+- Helps with: both
+
 ## Proposed, not reviewed yet
 
 Nothing yet.

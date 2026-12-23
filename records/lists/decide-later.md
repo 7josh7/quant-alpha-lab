@@ -55,6 +55,16 @@ A strategy can look new and still be the market or momentum in disguise. The che
 - Settled by: the user's yes to downloading the free factor file (about 1 MB)
 - Revisit: before any new idea is called a success, and above all before the one on calm stocks
 
+### Use QuantConnect as the test without missing companies?
+
+It could replace the paid price file for ideas that trade monthly or on events. It would also be a real second test, since
+their program, prices and cost model share nothing with ours.
+
+- Source: HOAIT ch. 1, Assets and Derivatives ([record](../hoait-01.md))
+- Helps with: platform
+- Settled by: the user opening a free account, and one small test that shows a known failed company in the data
+- Revisit: when an idea with few trades passes dev and val here
+
 ## Proposed, not reviewed yet
 
 Nothing yet.

@@ -74,6 +74,19 @@ anything that a plain mix of these would not.
 - Link: https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html
 - Link status: works
 
+### QuantConnect's free plan
+
+Tests run on their servers, on daily, hourly or minute prices, with no stated limit on their number. Their main US stock data goes back
+to 1998 and includes delisted companies. Two catches: the pages do not say outright that the free plan uses that data, and
+a free test may place at most 10,000 orders. H4 trades far more than that. The prices themselves cannot be taken away for free.
+
+- Source: HOAIT ch. 1, Assets and Derivatives; its pricing and data pages, read on 2026-12-23 ([record](../hoait-01.md))
+- Helps with: platform
+- Kind: software
+- Access: free
+- Link: https://www.quantconnect.com/pricing
+- Link status: works
+
 ## Proposed, not reviewed yet
 
 Nothing yet.

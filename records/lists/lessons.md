@@ -193,6 +193,78 @@ billions. You have met this kind of sample before, in chapter 3. Who is not in i
 - Source: QT ch. 8, Can Independent Traders Succeed ([record](../qt-08.md))
 - Helps with: both
 
+### Two Googles before 2014
+
+Google's class C shares began trading in 2014, and the old shares changed ticker from GOOG to GOOGL. Our stock file has
+prices for both names from August 2004. What is wrong with that, and what would it do to a strategy that ranks stocks?
+
+- Source: HOAIT ch. 1, Security Identifiers ([record](../hoait-01.md))
+- Helps with: platform
+
+### Every neighbour agrees
+
+The chapter says a strategy is likely robust when its results stay similar across many settings. Look at H4's four
+settings in `results/study1.txt`, on dev and then on val. What does this test catch, and what does it miss?
+
+- Source: HOAIT ch. 2, Parameter Sensitivity Testing ([record](../hoait-02.md))
+- Helps with: both
+
+### A 42% chance of a great strategy
+
+QuantConnect prints a PSR against a Sharpe of 1. The chapter reads 77% as a 77% chance that the true Sharpe is above 1.
+Suppose I test 29 worthless strategies on five years of data and show you only the best. What PSR would you expect to see?
+
+- Source: HOAIT ch. 2, Parameter Sensitivity Testing ([record](../hoait-02.md))
+- Helps with: both
+
+### Predicting tomorrow's price
+
+The first case predicts a stock's closing price for the next day. Take the simplest model there is: tomorrow's price equals
+today's. For the fund IVV on dev, guess its R squared. Would you trade on it?
+
+- Source: HOAIT ch. 3, Case Study 1 ([record](../hoait-03.md))
+- Helps with: both
+
+### 74% right on pure noise
+
+I made price series that wander at random and asked a random forest whether each would be higher in 20 days. Split the way
+the chapter shows, it was right 74% of the time. Nothing in the data can be predicted. How is that possible?
+
+- Source: HOAIT ch. 4, Splitting of Dataset ([record](../hoait-04.md))
+- Helps with: both
+
+### The outlier rule that never fires
+
+Ten prices sit near 100, except one of 500. The chapter flags it because its z-score is 2.84, above 2. It also
+mentions a stricter limit of 3. How large would the bad price have to be to pass 3?
+
+- Source: HOAIT ch. 4, Using Z-score to Identify Outliers ([record](../hoait-04.md))
+- Helps with: platform
+
+### Half of the spread is missing
+
+The chapter measures the Hurst exponent of a spread that swings around zero. The tool needs positive numbers, so the program
+first deletes every value that is not. It reports 0.31 and calls the pair ideal. What did it measure?
+
+- Source: HOAIT ch. 4, Identification of Cointegrated Time Series ([record](../hoait-04.md))
+- Helps with: platform
+
+### The regime model that knew
+
+I fitted the chapter's two-state model to the fund IVV on dev and held it only when yesterday was labelled calm. The Sharpe
+rose from 0.25 to 1.16. The labels were from yesterday, so I never used today's. Would you trade it?
+
+- Source: HOAIT ch. 5, Hidden Markov Models; also Markov Switching Dynamic Regression ([record](../hoait-05.md))
+- Helps with: both
+
+### The curve it could not continue
+
+The example learns a wave and scores an R squared of 0.92. I kept the model and the wave, but tested on the last fifth of the
+wave instead of on points picked at random. What happens to the score, and what does "forecasting" mean in the book's version?
+
+- Source: HOAIT ch. 5, Support Vector Machines Regression with Wavelet Forecasting ([record](../hoait-05.md))
+- Helps with: both
+
 ## Proposed, not reviewed yet
 
 Nothing yet.

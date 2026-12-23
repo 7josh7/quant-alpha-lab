@@ -213,6 +213,45 @@ The advice that long-only strategies are more profitable also needs care. Much o
 - Helps with: platform
 - Proposed check: on dev, compare H5 as it is with a version that holds each industry at zero, once we have industry data
 
+### A perfect test score shows overfitting
+
+The wine example scores 97.2% in cross-validation and 100% on one test of 36 wines. The book sees a sign of overfitting. A
+model with a true rate of 97.2% gets a perfect 36 about 36% of the time, so the score shows only that 36 is few. Overfitting
+shows as a good score on training data and a poor one on test data.
+
+- Source: HOAIT ch. 4, Splitting of Dataset ([record](../hoait-04.md))
+- Helps with: platform
+- Proposed check: work out how often a model that is right 97.2% of the time gets 36 out of 36
+
+### The Chronos example measures forecast error
+
+The program forecasts the 30 days after the series ends, then scores them against the last 30 days before it ends. The two do
+not cover the same dates, so the printed error means nothing. It also scores one group of draws instead of the
+median that it plots. Look for the same mistake in chapter 6, example 18.
+
+- Source: HOAIT ch. 5, Amazon Chronos, published code ([record](../hoait-05.md))
+- Helps with: platform
+- Proposed check: compare the dates of the forecast with the dates of the values it is scored against
+
+### The ranking example learns within groups
+
+The model is told that each run of eight rows is one group. The rows were shuffled before, and the first eight came from
+seven different groups. It still works here because one formula made every score. With stocks grouped by month it
+would compare stocks from different months.
+
+- Source: HOAIT ch. 5, LGBRanker Ranking, published code ([record](../hoait-05.md))
+- Helps with: platform
+- Proposed check: print the group of each training row next to the group sizes passed to the model
+
+### FinBERT with two labels
+
+As far as I know, the published FinBERT has three labels: positive, negative and neutral. The program asks for two and names them negative
+and positive. I did not run it. I suspect it either stops or guesses with untrained weights. Example 19 depends on this.
+
+- Source: HOAIT ch. 5, FinBERT, published code ([record](../hoait-05.md))
+- Helps with: strategy
+- Proposed check: load the model as published and list its labels
+
 ## Proposed, not reviewed yet
 
 Nothing yet.
