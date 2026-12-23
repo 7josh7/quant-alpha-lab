@@ -44,7 +44,7 @@ little (0.09 to 0.16). These model scores move by up to about 0.3 between scikit
 The environment lives in `.venv` (Python 3.12, from Anaconda). It does not touch your other environments.
 
     .venv\Scripts\activate                     # PowerShell; do this first in every new terminal
-    python -m pytest -n 4 tests                # 59 tests, including look-ahead tests
+    python -m pytest -n 4 tests                # 63 tests, including look-ahead tests
     python study1.py                           # the six ideas
     python study2.py                           # corrective AI
     python diagnose.py ; python diagnose_gap.py
@@ -86,11 +86,14 @@ Copy the layout from `records/sample/sample.md`, an invented record that shows e
     python -m alphalab.records                 # check the records and rebuild records/lists/
     python -m alphalab.records records/sample  # the same for the sample
 
-- To review an entry, set its `Status` to `accepted` or `rejected`, or edit it. Rejected entries stay in the record but
-  not in the lists.
+- The agent judges its own entries, and each record says so. To overrule one, set its `Status` to `accepted` or
+  `rejected`, or edit it. Rejected entries stay in the record but not in the lists.
 - If anything is wrong, the command prints every problem, leaves the lists as they were and exits with an error.
 - Never edit `records/lists/`; the command overwrites it. Edit the record.
-- Read the questions first. The agent's answers are at the end of each record, and the lists leave them out.
+- Every entry says whether it helps the platform, the strategy search or both. If it helps neither, leave it out.
+- A lesson has two sides: a question for the reader, and a rule or test for the project. Either may be "Nothing needed."
+- Start with `records/lists/lessons.md`: it has only the questions. The answers and the project's side are at the end of
+  each record, and `lessons-project.md` collects the project's side.
 - Write your own answers in `my-answers/` (create it if it is missing). Git ignores that folder, so they stay on your
   computer.
 

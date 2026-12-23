@@ -12,10 +12,10 @@ UNITS |= {f"hoait-06-ex{a:02}-{b:02}": (f"HOAIT ch. 6, examples {a}-{b}", 6) for
 UNITS |= {f"hoait-{n:02}": (f"HOAIT ch. {n}", n) for n in range(7, 10)}
 UNITS |= {"sample": ("SAMPLE", 0)}
 
-# type: (its combined list, the fields it needs besides Source and Status)
+COMMON = ("Source", "Helps with", "Status")             # the fields every entry needs
+# type: (its combined list, the other fields it needs)
 TYPES = {
- "You learn": ("you-learn.md", ()),
- "Agent learns": ("agent-learns.md", ()),
+ "Lesson": ("lessons.md", ()),                           # the project's side of each lesson goes to PROJECT_LIST
  "Strategy idea": ("strategy-ideas.md", ("Market", "Data needs", "Costs", "Likely biases")),
  "Skill candidate": ("skill-candidates.md", ("Expected uses",)),
  "Claim to check": ("claims-to-check.md", ("Proposed check",)),
@@ -23,9 +23,11 @@ TYPES = {
  "Decide later": ("decide-later.md", ("Settled by", "Revisit")),
 }
 
+PROJECT_LIST = "lessons-project.md"
+
 SECTIONS = ("Not read", "Entries", "Exercise", "Answers")
-CHOICES = {"Status": ("proposed", "accepted", "rejected"), "Access": ("free", "paid"),
-           "Link status": ("works", "broken", "not checked", "no link")}
+CHOICES = {"Status": ("proposed", "accepted", "rejected"), "Helps with": ("platform", "strategy", "both"),
+           "Access": ("free", "paid"), "Link status": ("works", "broken", "not checked", "no link")}
 
 
 FENCE = r" *(```|~~~)[^`]*$"                             # the line that opens or closes a block of code
@@ -50,6 +52,9 @@ def body(lines): return "\n".join(lines).strip()
 def key(text): return " ".join(text.lower().split()).strip(" .!")       # titles or texts with the same key are the same
 
 
+def nothing_needed(text): return key(text).startswith("nothing needed")        # a reason may follow
+
+
 def live(entries): return [e for e in entries if e["fields"].get("Status") != "rejected"]
 
 
@@ -58,7 +63,7 @@ def read_entry(heading, lines, chapter):
     kind, _, title = heading.partition(":")
     kind, title = kind.strip().capitalize(), title.strip()
     if kind not in TYPES: return None, [f"unknown type '{kind}'"]
-    needed = ("Source", "Status", *TYPES[kind][1])
+    needed = (*COMMON, *TYPES[kind][1])
     problems, fields, name = [], {}, None
 
     lines = body(lines).split("\n")
@@ -86,7 +91,8 @@ def read_entry(heading, lines, chapter):
             problems.append(f"'{n}' must be {', '.join(allowed[:-1])} or {allowed[-1]}, not '{fields[n]}'")
     if kind == "Strategy idea" and text and not re.search(r"\bleads?\s+to\b.+\bbecause\b", text, re.S | re.I):
         problems.append("the text must say 'a change in X leads to Y because Z'")
-    if kind == "You learn" and text and not re.search(r"\?\W*$", text): problems.append("the text must end with a question")
+    if kind == "Lesson" and text and not (nothing_needed(text) or re.search(r"\?\W*$", text)):
+        problems.append("the text must end with a question, or be 'Nothing needed.'")
     if kind == "Skill candidate" and fields.get("Expected uses") and live([entry]):
         uses = re.match(r"\d{1,9}", fields["Expected uses"])
         if not uses or int(uses[0]) < 3: problems.append("unproven, 'Expected uses' must start with a number of at least 3")
@@ -139,25 +145,33 @@ def read_record(path):
         entry, wrong = read_entry(heading, content, chapter)
         for problem in wrong: note(problem, f", '{heading}'")
         if entry: entries.append(entry | dict(heading=heading, file=path.name, unit=unit))
-    check_learning(entries, parts["Answers"], text["Exercise"], note)
+    check_lessons(entries, parts["Answers"], text["Exercise"], note)
     return entries, problems
 
 
-def check_learning(entries, answers, exercise, note):
-    """At most five questions, each with its answer in the 'Answers' section, and one exercise."""
-    questions = [e for e in entries if e["kind"] == "You learn"]
-    asked, answered = {key(q["title"]) for q in questions}, set()
+def check_lessons(entries, answers, exercise, note):
+    """At most five lessons, each with a part under 'Answers': the answer, then 'For the project: ...'.
+    Adds that last part to the lesson as 'project'."""
+    lessons = [e for e in entries if e["kind"] == "Lesson"]
+    titles, found = {key(e["title"]) for e in lessons}, {}
     for title, lines in answers:
         where = f", answer '{title}'"
-        if key(title) in answered: note("given twice", where)
-        if key(title) not in asked: note("no question has this title", where)
+        if key(title) in found: note("given twice", where)
+        if key(title) not in titles: note("no lesson has this title", where)
         if not body(lines): note("missing text", where)
-        answered.add(key(title))
-    for q in live(questions):
-        if key(q["title"]) not in answered: note("no answer with this title under 'Answers'", f", '{q['heading']}'")
-    n = len(live(questions))
-    if n > 5: note(f"{n} learning points, at most 5 allowed")
-    if n and not exercise: note("learning points need one exercise under 'Exercise'")
+        found[key(title)] = (where, body(lines))
+    for e in live(lessons):
+        where, text = found.get(key(e["title"]), (None, ""))
+        if where is None: note("no answer with this title under 'Answers'", f", '{e['heading']}'")
+        if not text: continue                           # reported above
+        answer, _, project = re.sub(r"(^|\n)for the project:", "\0", text, count=1, flags=re.I).partition("\0")
+        project = project.strip(); e["project"] = project[:1].upper() + project[1:]
+        if not e["project"]: note("must end with 'For the project: ...'; write 'nothing needed' if that is so", where)
+        elif nothing_needed(e["text"]) and nothing_needed(e["project"]): note("neither side needs anything, so leave it out", f", '{e['heading']}'")
+        elif not nothing_needed(e["text"]) and not answer.strip(): note("no answer before 'For the project:'", where)
+    n = len(live(lessons))
+    if n > 5: note(f"{n} lessons, at most 5 allowed")
+    if not exercise and not all(nothing_needed(e["text"]) for e in live(lessons)): note("a question needs one exercise under 'Exercise'")
 
 
 def duplicates(entries):
@@ -171,15 +185,15 @@ def duplicates(entries):
     return problems
 
 
-def list_text(kind, entries):
+def list_text(kind, entries, title=None):
     """One combined list: accepted entries first, then proposed ones."""
-    out = [f"# {kind}", "Generated from the chapter records by `python -m alphalab.records`: do not edit. Change the record instead."]
-    for status, title in (("accepted", "Accepted"), ("proposed", "Proposed, not reviewed yet")):
+    out = [f"# {title or kind}", "Generated from the chapter records by `python -m alphalab.records`: do not edit. Change the record instead."]
+    for status, heading in (("accepted", "Accepted"), ("proposed", "Proposed, not reviewed yet")):
         chosen = [e for e in entries if e["kind"] == kind and e["fields"]["Status"] == status]
-        out += [f"## {title}"] + ([] if chosen else ["Nothing yet."])
+        out += [f"## {heading}"] + ([] if chosen else ["Nothing yet."])
         for e in chosen:
             section = e["fields"]["Source"].split(",", 1)[1].strip()
-            fields = {"Source": f"{e['unit']}, {section} ([record](../{e['file']}))"} | {n: e["fields"][n] for n in TYPES[kind][1]}
+            fields = {"Source": f"{e['unit']}, {section} ([record](../{e['file']}))"} | {n: e["fields"][n] for n in ("Helps with", *TYPES[kind][1])}
             out += [f"### {e['title']}", e["text"], "\n".join(f"- {name}: {value}" for name, value in fields.items())]
     return "\n\n".join(out) + "\n"
 
@@ -198,7 +212,9 @@ def check(folder):
         problems.append("sample.md: the sample must stand alone in a folder named 'sample'")
     problems += duplicates(entries)
     if problems: return problems, {}
-    return [], {file: list_text(kind, entries) for kind, (file, _) in TYPES.items()}
+    lists = {file: list_text(kind, entries) for kind, (file, _) in TYPES.items()}
+    rules = [e | dict(text=e["project"]) for e in live(entries) if e["kind"] == "Lesson" and not nothing_needed(e["project"])]
+    return [], lists | {PROJECT_LIST: list_text("Lesson", rules, "Lessons, the project's side: answer the questions in lessons.md first")}
 
 
 if __name__ == "__main__":
