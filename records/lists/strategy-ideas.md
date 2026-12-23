@@ -25,6 +25,8 @@ or may not borrow, so they buy risky stocks instead and push up their prices. Th
 underpricing the risk of such stocks, and gives one unpublished paper as evidence. The cause is my addition; it is the
 usual academic one. Both sides must carry the same beta, or the test only measures the market.
 
+Tested on 2026-12-23 as study 3 (H7). It failed: Sharpe 0.26 in dev and 0.10 in val, after costs.
+
 - Source: QT ch. 7, Is It Better to Have a High-Leverage versus a High-Beta Portfolio ([record](../qt-07.md))
 - Helps with: strategy
 - Market: liquid large US stocks

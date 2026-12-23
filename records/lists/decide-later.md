@@ -12,7 +12,7 @@ to be useful. The second makes the bias smaller but does not remove it, and leav
 - Source: QT ch. 3, Are the Data Survivorship-Bias Free? ([record](../qt-03.md))
 - Helps with: platform
 - Settled by: one idea worth the money, and a seller who confirms delisted companies, official opening prices and the cost
-- Revisit: when the shortlist of ideas is chosen, before the H4 study starts
+- Revisit: when an idea passes dev and val
 
 ### Which paper trading account
 

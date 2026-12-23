@@ -6,7 +6,8 @@ Educational research on historical data. Nothing here is a recommendation to tra
 
 ## Where it stands: no tradable alpha found yet
 
-Six ideas and 23 settings were written down before testing (`alphalab/registry.py`). None passed.
+Seven ideas and 28 settings were written down before testing (`alphalab/registry.py`). None passed.
+[The final review](docs/final-review.md) ranks the ideas from both books and says what comes next.
 Sharpe ratios below are annual, after costs of 5 bp one-way for stocks and 3 bp for ETFs unless marked gross.
 
 Days count all scored trading days, including days with no trades. Brackets give a 90% confidence interval
@@ -27,6 +28,8 @@ can make these intervals misleading.
 | | val | 1259 | -0.21 [-0.94, 0.53] | -0.27 [-1.00, 0.47] | |
 | H6 drift after big moves | dev | 3745 | -0.03 [-0.46, 0.40] | -0.37 [-0.80, 0.06] | No edge |
 | | val | 1259 | -0.46 [-1.20, 0.28] | -0.78 [-1.51, -0.04] | |
+| H7 calm minus wild stocks | dev | 3745 | 0.29 [-0.13, 0.72] | 0.26 [-0.17, 0.68] | Too weak, and only the market in val |
+| | val | 1259 | 0.13 [-0.60, 0.87] | 0.10 [-0.64, 0.84] | |
 
 Periods: dev = through 2015, val = 2016-2020, holdout = 2021 on. **The holdout has never been opened.**
 
@@ -93,7 +96,8 @@ dollar volume over the previous 20 trading days. H4 counts entries only.
 - "Liquid" is measured at the time, but membership of the file is not.
 - Before 3 April 2014, GOOG duplicates GOOGL in the stock file, so we keep only GOOGL for those dates.
 - H4 assumes you see the opening price and still trade at it.
-- The deflated-Sharpe hurdle is 1.92. That is the best Sharpe we expect from luck alone across 23 settings.
+- The deflated-Sharpe hurdle is 1.92 in Study 1. That is the best Sharpe we expect from luck alone across 23 settings.
+  In Study 3 it is 1.81 across 28.
   Trading costs vary widely across ideas. Every idea also fails a dev or val threshold, so the hurdle changes no verdict.
 - The author of the code (an AI model) knows market history after 2020. Only paper trading is truly out of sample.
 
@@ -114,15 +118,18 @@ sides of each trade (QT ch. 3, Example 3.3). We cannot measure it from this file
   profitable shorts likely costs more than longs gain from holding future members.
 - **H6 shock drift (either).** Longs can benefit when good news lifts future members further. Shorts miss
   continued falls after bad news at companies that drop out.
+- **H7 calm minus wild (hurts).** Shorts miss wild companies that failed and include wild ones that later grew into
+  the index.
 
 ## Set up and run
 The environment lives in `.venv` (Python 3.12, from Anaconda). It does not touch your other environments.
 
     .venv\Scripts\activate                     # PowerShell; do this first in every new terminal
-    python -m pytest -n 4 tests                # 90 tests, including look-ahead tests
+    python -m pytest -n 4 tests                # 93 tests, including look-ahead tests
     python study1.py                           # the six ideas
     .venv/Scripts/python.exe profile_ideas.py  # rebuild results/profile.txt
     python study2.py                           # corrective AI
+    python study3.py                           # calm stocks against wild ones
     python diagnose.py ; python diagnose_gap.py
     jupyter lab                                # notebooks
 
@@ -143,11 +150,11 @@ Start with `records/`, which covers both books. Do the exercise before moving on
 
 | Step | Read | Look at | Exercise |
 |---|---|---|---|
-| 1 | QT 1-2; HOAIT 3 | `registry.py` | Write your own idea as "a change in X leads to Y because Z". Add it as H7 before running anything. |
+| 1 | QT 1-2; HOAIT 3 | `registry.py` | Write your own idea as "a change in X leads to Y because Z". Add it as H8 before running anything. |
 | 2 | QT 3; HOAIT 2 (look-ahead) | `backtest.py`, `tests/` | Remove the one-day delay in `run` and see which tests catch it. Note how far H2's Sharpe jumps. |
 | 3 | QT 3 (costs, sample size) | `diagnose.py` | Find the cost at which H3 breaks even in val. Compare it with your broker's real costs. |
 | 4 | HOAIT 2 (sensitivity), QT 3 (snooping) | `stats.py`, `study1.py` | Test 100 random signals. Compare the best one with `luck_hurdle`. |
-| 5 | QT 7 (reversion, momentum, exits) | `signals.py` | Run your H7. Record the result, pass or fail. |
+| 5 | QT 7 (reversion, momentum, exits) | `signals.py` | Run your H8. Record the result, pass or fail. |
 | 6 | QT 6 (Kelly, risk) | `stats.py` | Compute half-Kelly leverage for H3 from dev. What drawdown would val have given you? |
 | 7 | HOAIT 4-5 | `corrective.py` | Replace the trees with logistic regression. If it does as well, prefer it. |
 | 8 | HOAIT 6, examples 3, 4, 10, 13 | your notes | For each: what is the baseline, how many settings were tried, what is out of sample? Example 13 is long-only as coded. |
