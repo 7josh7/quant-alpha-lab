@@ -88,3 +88,34 @@ LATER_IDEAS = registry({
     [dict(lookback=126), dict(lookback=504), dict(universe=150), dict(universe=500)],
     "hurts", "The short side misses wild firms that failed and includes wild ones that later grew into the index.", excess=True),
 })
+
+STUDY4 = """Registered on 2026-12-23, before H8 or H9 ran on any real data. Known by then: the filing table exists and lands on the
+right days (stocks move 3.8% on earnings days in dev), and H3, which H8 repairs, made a net Sharpe near 0.1 in val.
+H8 claim: a move without company news was made by someone in a hurry, so it partly comes back (QT ch. 3).
+H8 rule: H3 (fade the 5-day move against the average of the 300 most traded stocks, in five overlapping slices), but only in
+stocks whose company filed no 8-K on the five days of the move. Settings tried: 5 days, and 3, 10 and 20.
+H9 claim: investors take in earnings news slowly, so the first move goes on for weeks (QT ch. 7).
+H9 rule: when one of the 300 moves at least 1 usual day (60-day standard deviation) against their average on the day its
+earnings release counts, follow it for 40 days with 2% per event, hedge the net with all 300, and never exceed gross 1.
+Settings tried: that one, 20 and 60 days, and 0.5 and 2 usual days.
+Both: only stocks that filed an 8-K in the past 365 days. A filing after 4 pm counts for the next day. Trade at the next open,
+5 bp each way, 50 bp a year to borrow. Dev is 2004-2015, since earnings are not marked before. Val is 2016-2020.
+Each passes only if ALL hold, with the default setting and after costs:
+ 1. to 4. as in GATE. The luck hurdle counts 71 tries: 45 in the log, 14 before the log existed, and 12 here (4 and 5 settings,
+    3 comparisons). Its spread comes from the dev Sharpes of Study 1, Study 3 and the idea's own settings.
+ 5. In dev and in val, its beta to the average liquid stock is between -0.2 and 0.2.
+ 6. News must be what matters. H8 beats, in dev and in val, the same rule on all moves (net Sharpe) and on only the moves with
+    news (gross Sharpe). H9 beats, in dev and in val, the same rule on equally large moves on all other days (gross Sharpe).
+Known weakness: a press release can come out up to four business days before its 8-K, so some quiet moves had news. H8 was
+thought of after seeing H3's val result, so a pass of H8 is weaker evidence than a pass of H9."""
+STUDY4_TRIES = 71
+
+NEWS_IDEAS = registry({
+ "H8_quiet_reversal": Idea("A move without company news was made by someone in a hurry, so it partly comes back.",
+    "stocks", s.quiet_reversal, dict(lookback=5), 5, "next_open", [dict(lookback=3), dict(lookback=10), dict(lookback=20)],
+    "flatters", "Longs skip fallen stocks that never recovered, as in H3."),
+ "H9_earnings_drift": Idea("Investors take in earnings news slowly, so the first move goes on for weeks.",
+    "stocks", s.earnings_drift, dict(hold=40, min_move=1.0), 5, "next_open",
+    [dict(hold=20), dict(hold=60), dict(min_move=.5), dict(min_move=2.0)],
+    "either", "Longs ride good news in firms that later grew into the index, but shorts miss bad news in firms that failed."),
+})

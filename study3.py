@@ -39,11 +39,7 @@ if __name__ == "__main__":
     d, v = rows[0]["dev"], rows[0]["val"]
     dsr = stats.deflated_sharpe(runs[0].net[scored], trials)
     checks = {
-        "1. dev Sharpe at least 0.5": d["sharpe_net"] >= .5,
-        "2. val Sharpe at least 0.3": v["sharpe_net"] >= .3,
-        "3. at least 70% of neighbours positive in dev": np.mean([r["dev"]["sharpe_net"] > 0 for r in rows[1:]]) >= .7,
-        f"4. deflated Sharpe at least 0.95 (it is {dsr:.2f}, hurdle {stats.luck_hurdle(trials):.2f}, "
-        f"{len(trials)} settings)": dsr >= .95,
+        **stats.gate(d["sharpe_net"], v["sharpe_net"], [r["dev"]["sharpe_net"] for r in rows[1:]], dsr, trials),
         "5. beta between -0.2 and 0.2 in both periods": max(abs(d["beta"]), abs(v["beta"])) <= .2,
         "6. unexplained part positive in both periods": min(d["left_per_year"], v["left_per_year"]) > 0,
     }
