@@ -7,15 +7,11 @@ code and its notes, not the book's text.
 ## Quantitative Trading, 2nd ed. (Chan): the ideas to keep
 - Prefer simple strategies in niches too small for large funds.
 - Costs decide most outcomes. He uses about 5 bp one-way for S&P 500 stocks and 1 bp for E-mini futures.
-- Four ways to fool yourself: survivorship bias, look-ahead, data snooping, ignored costs.
-- Look-ahead test: cut off the last N days, rerun, and compare the positions. (`tests/test_lab.py` does this.)
-- Keep to about five parameters. For 95% confidence that the true Sharpe is at least 0, a backtest Sharpe of 1 needs
-  681 daily points, and a Sharpe of 2 needs 174.
 - Sizing: Kelly leverage is mean / variance. Use half of it or less, capped by the drawdown you can bear.
 - Mean reversion and momentum need different exits. Cointegration is not correlation. For a mean-reverting spread,
   the half-life suggests the holding period.
 - Watch for: the natural-gas seasonal is described as profitable 14 years running, but its own table shows losses in
-  2009, 2010, 2012 and 2015; and the GLD/GDX 1 and 0.5 thresholds were picked using the test set.
+  2009, 2010, 2012 and 2015.
 
 ## Hands-On AI Trading: how to use it
 - The introduction says example settings were chosen to illustrate performance. Treat results as demonstrations.
