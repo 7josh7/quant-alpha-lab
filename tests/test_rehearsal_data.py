@@ -100,8 +100,8 @@ class RehearsalData(unittest.TestCase):
                  open=p.open, high=p.high, low=p.low, close=p.close, volume=p.volume)
         (folder / "tickers.json").write_text('{"0":{"ticker":"BF-B","cik_str":7},"1":{"ticker":"OTHER","cik_str":8}}')
         with (patch.object(data, "CACHE", folder), patch.object(filings, "FOLDER", folder),
-              patch.object(looks, "FILE", folder / "looks.csv"), patch("sys.argv", ["rehearsal_data.py", str(self.out)])):
-            rehearsal_data.main(self.lean)
+              patch.object(looks, "FILE", folder / "looks.csv"), patch("sys.argv", ["rehearsal_data.py", str(self.lean), str(self.out)])):
+            rehearsal_data.main()
         db = self.out / "symbol-properties/security-database.csv"
         self.assertEqual(db.read_text().splitlines(), ["BF.B R735QTJ8XC9X,,,,,7"])
 
