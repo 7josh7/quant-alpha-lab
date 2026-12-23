@@ -6,6 +6,7 @@ decision[t]  target weights (fraction of capital) chosen with data up to the clo
 from __future__ import annotations
 import dataclasses
 import numpy as np
+from . import looks
 
 
 @dataclasses.dataclass
@@ -43,6 +44,7 @@ def run(p, decision, cost_bps, borrow_bps=50.0, fill="next_open", excess=False) 
     """fill='next_open': decide at close t, trade at open t+1.
     fill='next_close': decide at close t, trade at close t+1 (for the ETF file, which has closes only).
     excess=True charges longs / credits shorts the cash rate, so results are over cash."""
+    looks.tried(p, decision, fill)
     T, N = p.close.shape
     if fill == "next_open":
         before, after = legs(p)
@@ -88,6 +90,7 @@ def run_open_to_close(p, w_open, cost_bps) -> Result:
     """Enter at today's open, leave at today's close. w_open[t] may use today's OPEN but nothing later.
     Optimistic: it assumes you can see the opening price and still trade at it."""
     _, intraday = legs(p)
+    looks.tried(p, w_open, "open_to_close")
     w = np.nan_to_num(w_open)
     intraday = np.nan_to_num(intraday)
     gross = (w * intraday).sum(1)
