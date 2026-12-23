@@ -44,7 +44,7 @@ little (0.09 to 0.16). These model scores move by up to about 0.3 between scikit
 The environment lives in `.venv` (Python 3.12, from Anaconda). It does not touch your other environments.
 
     .venv\Scripts\activate                     # PowerShell; do this first in every new terminal
-    python -m pytest -n 4 tests                # 16 tests, including look-ahead tests
+    python -m pytest -n 4 tests                # 59 tests, including look-ahead tests
     python study1.py                           # the six ideas
     python study2.py                           # corrective AI
     python diagnose.py ; python diagnose_gap.py
