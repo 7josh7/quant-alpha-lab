@@ -9,21 +9,33 @@ Educational research on historical data. Nothing here is a recommendation to tra
 Six ideas and 23 settings were written down before testing (`alphalab/registry.py`). None passed.
 Sharpe ratios below are annual, after costs of 5 bp one-way for stocks and 3 bp for ETFs unless marked gross.
 
-| Idea | Dev gross | Dev net | Val gross | Val net | Why it failed |
-|---|---|---|---|---|---|
-| H1 ETF trend, 12 months | 0.59 | 0.56 | -0.12 | -0.18 | Stopped working after 2015 |
-| H2 one-day stock reversal | 0.93 | -1.05 | 0.72 | -1.34 | Costs: breaks even at 2.4 bp |
-| H3 five-day stock reversal | 1.05 | 0.38 | 0.69 | 0.09 | Costs: breaks even at about 8 bp in dev, less in val |
-| H4 fade opening gaps | 3.05 | 2.07 | 1.25 | 0.12 | Decay, costs, and prices we may not get |
-| H5 12-1 stock momentum | 0.06 | 0.00 | -0.21 | -0.27 | Nothing there in this universe |
-| H6 drift after big moves | 0.00 | -0.34 | -0.46 | -0.78 | Nothing there |
+Days count all scored trading days, including days with no trades. Brackets give a 90% confidence interval
+for each Sharpe assuming independent, normally distributed daily returns. Correlated returns or heavy tails
+can make these intervals misleading.
+
+| Idea | Period | Days | Gross [90%] | Net [90%] | Why it failed |
+|---|---|---:|---:|---:|---|
+| H1 ETF trend, 12 months | dev | 1883 | 0.59 [-0.01, 1.19] | 0.56 [-0.04, 1.16] | Stopped working after 2015 |
+| | val | 1259 | -0.12 [-0.86, 0.61] | -0.18 [-0.91, 0.56] | |
+| H2 one-day stock reversal | dev | 3745 | 0.93 [0.51, 1.36] | -1.05 [-1.48, -0.62] | Breaks even at 2.4 bp |
+| | val | 1259 | 0.72 [-0.02, 1.45] | -1.34 [-2.08, -0.60] | |
+| H3 five-day stock reversal | dev | 3745 | 1.05 [0.62, 1.47] | 0.38 [-0.04, 0.81] | Breaks even near 8 bp in dev, less in val |
+| | val | 1259 | 0.69 [-0.05, 1.43] | 0.09 [-0.65, 0.83] | |
+| H4 fade opening gaps | dev | 3745 | 3.05 [2.62, 3.48] | 2.07 [1.64, 2.50] | Decay, costs and uncertain fills |
+| | val | 1259 | 1.25 [0.51, 1.99] | 0.12 [-0.62, 0.86] | |
+| H5 12-1 stock momentum | dev | 3745 | 0.06 [-0.37, 0.49] | 0.00 [-0.43, 0.43] | No edge in this universe |
+| | val | 1259 | -0.21 [-0.94, 0.53] | -0.27 [-1.00, 0.47] | |
+| H6 drift after big moves | dev | 3745 | 0.00 [-0.43, 0.43] | -0.34 [-0.77, 0.09] | No edge |
+| | val | 1259 | -0.46 [-1.20, 0.28] | -0.78 [-1.51, -0.04] | |
 
 Periods: dev = through 2015, val = 2016-2020, holdout = 2021 on. **The holdout has never been opened.**
 
-**Corrective AI (HOAIT ch. 8) failed its test too.** On H4 it raised val Sharpe from 0.12 to 0.73, but the 90% interval
-for the gain is -0.18 to +1.45, and one of five copies trained on shuffled labels scored higher (0.88). A one-line rule
-also did better: trade only when stocks are more spread out than usual (val 0.83, gain +0.25 to +1.18). On H3 it added
-little (0.09 to 0.16). These model scores move by up to about 0.3 between scikit-learn versions, which is itself a warning.
+**Corrective AI (HOAIT ch. 8) failed its test too.** Over the same 1259 val days, H4 rose from 0.12 [-0.62, 0.86]
+to 0.73 [-0.00, 1.47]. The 90% interval for the gain is -0.18 to +1.45. One of five copies trained on shuffled
+labels scored higher at 0.88 [0.14, 1.62]. A one-line rule also did better. Trading only when stocks were more
+spread out than usual scored 0.83 [0.09, 1.56], with a gain interval of +0.25 to +1.18. H3 rose only from
+0.09 [-0.65, 0.83] to 0.16 [-0.58, 0.90]. These model scores move by up to about 0.3 between scikit-learn
+versions, which is itself a warning.
 
 **The best lead is H4 plus that one-line rule**, and it is only a lead:
 - The rule was chosen after seeing val, so val can no longer confirm it.
@@ -44,7 +56,7 @@ little (0.09 to 0.16). These model scores move by up to about 0.3 between scikit
 The environment lives in `.venv` (Python 3.12, from Anaconda). It does not touch your other environments.
 
     .venv\Scripts\activate                     # PowerShell; do this first in every new terminal
-    python -m pytest -n 4 tests                # 63 tests, including look-ahead tests
+    python -m pytest -n 4 tests                # 66 tests, including look-ahead tests
     python study1.py                           # the six ideas
     python study2.py                           # corrective AI
     python diagnose.py ; python diagnose_gap.py

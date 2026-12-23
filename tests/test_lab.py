@@ -96,6 +96,33 @@ class Engine(unittest.TestCase):
 
 
 class Stats(unittest.TestCase):
+    def test_summary_sharpe_interval(self):
+        # 252 scored days with zero net mean. One year gives a 90% range of +/-1.645.
+        net = np.r_[.5, np.tile([-.01, 0, .01], 84)]
+        r = bt.Result(None, net + .001, net, np.ones(len(net)), None)
+        row = stats.summary(r, np.arange(len(net)) > 0)
+        self.assertEqual(row["days"], 252)
+        np.testing.assert_allclose(row["sharpe_net_90"], [-1.645, 1.645], atol=.001)
+
+    def test_sharpe_intervals_cover_known_values(self):
+        # Daily volatility 1%, annual gross Sharpe 4 and net Sharpe 1.
+        rng = np.random.default_rng(26)
+        covered = {"gross": 0, "net": 0}
+        for noise in rng.normal(0, .01, (1000, 60)):
+            r = bt.Result(None, noise + .04 / np.sqrt(252), noise + .01 / np.sqrt(252), np.ones(60), None)
+            row = stats.summary(r, np.ones(60, bool))
+            for kind, true in (("gross", 4), ("net", 1)):
+                lo, hi = row[f"sharpe_{kind}_90"]
+                covered[kind] += lo <= true <= hi
+        for count in covered.values():
+            self.assertAlmostEqual(count / 1000, .90, delta=.03)
+
+    def test_no_interval_for_flat_or_too_short_returns(self):
+        for net in (np.zeros(100), np.array([-.01, .01])):
+            r = bt.Result(None, net, net, np.ones(len(net)), None)
+            row = stats.summary(r, np.ones(len(net), bool))
+            self.assertIsNone(row["sharpe_net_90"])
+
     def test_known_values(self):
         self.assertAlmostEqual(stats.max_drawdown([.1, -.5, .2]), -.5)
         self.assertAlmostEqual(stats.max_drawdown([-.1, .5]), -.1)

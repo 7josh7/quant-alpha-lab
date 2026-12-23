@@ -40,13 +40,20 @@ if __name__ == "__main__":
     got = dict(zip(jobs, Parallel(n_jobs=6)(delayed(job)(*j) for j in jobs)))
     dates = data.load("etfs").dates; dates = data.load("stocks").dates
     per = {k: data.mask(dates, k) & (dates.year >= 2004) for k in ("dev", "val")}; out = {}
+    dev_days, val_days = (int(per[k].sum()) for k in ("dev", "val"))
+    print("Net Sharpe [90% interval] over all scored days, including days off")
     for n in PRIMARIES:
-        base = got[n, "primary"][0]; print(f"\n{n}   {'dev 2004-15':>12}{'val 2016-20':>13}{'days on (val)':>15}{'val gain, 90% interval':>28}{'AUC dev/val':>16}")
+        base = got[n, "primary"][0]
+        print(f"\n{n:16} dev 2004-15 ({dev_days} days)  val 2016-20 ({val_days} days)"
+              f"{'on (val)':>10}{'val gain, 90% interval':>24}{'AUC dev/val':>16}")
         for r in rules:
             net, on, auc = got[n, r]
-            d, v = (stats.sharpe(net[per[k]]) for k in ("dev", "val"))
+            (d, di), (v, vi) = (stats.sharpe_with_interval(net[per[k]]) for k in ("dev", "val"))
             share = 1.0 if r == "primary" else float(np.mean(on[np.flatnonzero(per["val"]) - 1]))
             lo, hi = (0, 0) if r == "primary" else ca.sharpe_gain_interval(net[per["val"]], base[per["val"]])
-            out[f"{n}/{r}"] = dict(dev=d, val=v, share=share, lo=lo, hi=hi, auc=auc)
-            print(f"  {r:14}{d:14.2f}{v:13.2f}{share:15.0%}{f'{lo:+.2f} to {hi:+.2f}':>28}{'' if not auc else '%.3f / %.3f' % (auc['dev'], auc['val']):>16}")
+            out[f"{n}/{r}"] = dict(dev=d, val=v, share=share, lo=lo, hi=hi, auc=auc,
+                                   dev_days=dev_days, dev_90=di, val_days=val_days, val_90=vi)
+            scores = "" if not auc else "%.3f / %.3f" % (auc["dev"], auc["val"])
+            print(f"  {r:14}{stats.format_sharpe(d, di):>24}{stats.format_sharpe(v, vi):>25}"
+                  f"{share:10.0%}{f'{lo:+.2f} to {hi:+.2f}':>24}{scores:>16}".rstrip())
     json.dump(out, open("results/study2.json", "w"), indent=1)

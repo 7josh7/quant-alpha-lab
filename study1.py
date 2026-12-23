@@ -39,7 +39,8 @@ if __name__ == "__main__":
             if i == 0: series[name] = (r, start(p))
     trials = [r["sharpe_net"] for r in rows if r["period"] == "dev"]
     print(f"{len(trials)} settings tried; best Sharpe expected from luck alone: {stats.luck_hurdle(trials):.2f}\n")
-    print(f"{'idea':18}{'dev gross':>10}{'dev net':>9}{'val gross':>10}{'val net':>9}{'val t':>7}{'turn/day':>9}{'breakeven bp':>13}{'near>0':>8}{'DSR':>6}  gate")
+    print(f"{'idea':18}period  days{'gross Sharpe [90%]':>22}{'net Sharpe [90%]':>22}"
+          f"{'t':>7}{'turn/day':>10}{'breakeven bp':>14}{'near>0':>8}{'DSR':>6}  gate")
     out = {}
     for name in IDEAS:
         g = lambda per, d: [r for r in rows if r["idea"] == name and r["period"] == per and r["default"] == d]
@@ -48,10 +49,19 @@ if __name__ == "__main__":
         r, m = series[name]; dsr = stats.deflated_sharpe(r.net[m], trials)
         ok = d["sharpe_net"] >= .5 and v["sharpe_net"] >= .3 and near >= .7 and dsr >= .95
         out[name] = {"pass": bool(ok), "dsr": dsr, "neighbours_positive": near}
-        print(f"{name:18}{d['sharpe_gross']:10.2f}{d['sharpe_net']:9.2f}{v['sharpe_gross']:10.2f}{v['sharpe_net']:9.2f}{v['t']:7.2f}{d['turnover_day']:9.2f}{d['breakeven_bps']:13.1f}{near:8.0%}{dsr:6.2f}  {'PASS' if ok else 'fail'}")
-    print("\nNeighbouring settings, dev / val net Sharpe:")
+        gate = f"{near:8.0%}{dsr:6.2f}  {'PASS' if ok else 'fail'}"
+        for row in (d, v):
+            gross = stats.format_sharpe(row["sharpe_gross"], row["sharpe_gross_90"])
+            net = stats.format_sharpe(row["sharpe_net"], row["sharpe_net_90"])
+            print(f"{name:18}{row['period']:6}{row['days']:6}{gross:>22}{net:>22}"
+                  f"{row['t']:7.2f}{row['turnover_day']:10.2f}{row['breakeven_bps']:14.1f}"
+                  f"{gate if row is d else ''}")
+    print("\nNeighbouring settings, net Sharpe [90%] and scored days")
+    print(f"  {'idea':18}{'params':30}{'dev days':>10}{'dev net [90%]':>22}{'val days':>10}{'val net [90%]':>22}")
     for r in rows:
         if r["period"] == "dev" and not r["default"]:
             v = next(x for x in rows if x["idea"] == r["idea"] and x["period"] == "val" and x["params"] == r["params"])
-            print(f"  {r['idea']:18}{str(r['params']):40}{r['sharpe_net']:7.2f}{v['sharpe_net']:7.2f}")
+            dev = stats.format_sharpe(r["sharpe_net"], r["sharpe_net_90"])
+            val = stats.format_sharpe(v["sharpe_net"], v["sharpe_net_90"])
+            print(f"  {r['idea']:18}{str(r['params']):30}{r['days']:10}{dev:>22}{v['days']:10}{val:>22}")
     json.dump({"rows": rows, "gate": out, "trials": trials}, open("results/study1.json", "w"), indent=1)
