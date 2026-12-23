@@ -5,3 +5,4 @@ __pycache__/
 data/*.npz
 my-answers/
 records/sample/lists/
+data/sec/
