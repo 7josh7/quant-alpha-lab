@@ -1,0 +1,28 @@
+23 settings tried; best Sharpe expected from luck alone: 1.90
+
+idea               dev gross  dev net val gross  val net  val t turn/day breakeven bp  near>0   DSR  gate
+H1_etf_trend            0.59     0.56     -0.12    -0.18  -0.42     0.01        122.4    100%  0.00  fail
+H2_reversal_1d          0.93    -1.05      0.72    -1.34  -3.14     1.45          2.4      0%  0.00  fail
+H3_reversal_5d          1.05     0.38      0.69     0.09   0.16     0.29          8.3    100%  0.00  fail
+H4_gap_reversal         3.05     2.07      1.25     0.12   0.25     1.74         15.5    100%  0.13  fail
+H5_momentum_12_1        0.06    -0.00     -0.21    -0.27  -0.66     0.02          9.6      0%  0.00  fail
+H6_shock_drift         -0.00    -0.34     -0.46    -0.78  -1.82     0.15         -0.0      0%  0.00  fail
+
+Neighbouring settings, dev / val net Sharpe:
+  H1_etf_trend      {'lookback': 63}                           0.26   0.20
+  H1_etf_trend      {'lookback': 126}                          0.37   0.34
+  H1_etf_trend      {'lookback': 189}                          0.40  -0.07
+  H2_reversal_1d    {'universe': 150}                         -0.84  -0.82
+  H2_reversal_1d    {'universe': 500}                         -1.39  -1.65
+  H3_reversal_5d    {'lookback': 3}                            0.09  -0.00
+  H3_reversal_5d    {'lookback': 10}                           0.20  -0.22
+  H3_reversal_5d    {'lookback': 20}                           0.11   0.14
+  H4_gap_reversal   {'threshold': 0.5}                         2.82  -0.16
+  H4_gap_reversal   {'threshold': 1.5}                         1.45  -0.45
+  H4_gap_reversal   {'threshold': 2.0}                         0.98  -0.39
+  H5_momentum_12_1  {'lookback': 126}                         -0.21   0.03
+  H5_momentum_12_1  {'lookback': 189}                         -0.16  -0.15
+  H6_shock_drift    {'sigmas': 2.0, 'hold': 20}               -0.51  -0.91
+  H6_shock_drift    {'sigmas': 4.0, 'hold': 20}               -0.41  -0.39
+  H6_shock_drift    {'sigmas': 3.0, 'hold': 10}               -0.65  -0.57
+  H6_shock_drift    {'sigmas': 3.0, 'hold': 40}               -0.46  -0.60

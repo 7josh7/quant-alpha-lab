@@ -1,0 +1,19 @@
+# Core: this lab and most HOAIT examples that run outside QuantConnect
+numpy
+pandas
+scipy
+scikit-learn
+statsmodels
+joblib
+pyarrow
+lightgbm
+hmmlearn
+arch
+PyWavelets
+matplotlib
+seaborn
+plotly
+jupyterlab
+ipykernel
+pytest
+pytest-xdist

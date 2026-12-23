@@ -1,0 +1,6 @@
+# Optional, several GB. Only for HOAIT ch. 5 (CNN), ch. 6 examples 3, 14, 17-19 and ch. 7. Not installed by default.
+torch
+tensorflow
+transformers
+datasets
+chronos-forecasting

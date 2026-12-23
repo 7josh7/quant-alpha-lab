@@ -1,0 +1,123 @@
+"""Run:  python -m unittest discover -s tests -v"""
+import pathlib, sys, unittest
+import numpy as np, pandas as pd
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+from alphalab import backtest as bt, corrective as ca, data, signals as sg, stats
+from alphalab.registry import IDEAS
+
+
+def fake(T=700, N=40, seed=0):
+    g = np.random.default_rng(seed)
+    d = pd.bdate_range("2010-01-04", periods=T)
+    on, idy = g.normal(0, .006, (T, N)), g.normal(0, .012, (T, N))
+    close = 50 * np.exp(np.cumsum(on + idy, 0)); op = close * np.exp(-idy)
+    hi, lo = np.maximum(op, close) * 1.003, np.minimum(op, close) * .997
+    return data.Panel(d, [f"S{i}" for i in range(N)], op, hi, lo, close, g.lognormal(14, .6, (T, N)), np.full(T, 1e-4))
+
+
+class LookAhead(unittest.TestCase):
+    """Chan's truncation test: delete the future; past decisions must not move."""
+    def test_truncation(self):
+        p = fake()
+        for name, (_, _, f, kw, *_rest) in IDEAS.items():
+            full = f(p, **kw)
+            for n in (400, 401, 555, 699):
+                np.testing.assert_allclose(f(p.head(n), **kw), full[:n], atol=1e-12, err_msg=name)
+
+    def test_gap_signal_sees_only_the_open(self):
+        p, q = fake(), fake(); t = 500
+        for f in ("high", "low", "close", "volume"):
+            getattr(q, f)[t:] *= np.random.default_rng(1).uniform(.5, 2, getattr(q, f)[t:].shape)
+        np.testing.assert_allclose(sg.gap_reversal(p)[:t + 1], sg.gap_reversal(q)[:t + 1], atol=1e-12)
+
+    def test_truncation_test_can_fail(self):
+        p = fake(); cheat = lambda q: np.vstack([q.close[1:], q.close[-1:]])
+        self.assertFalse(np.allclose(cheat(p.head(400)), cheat(p)[:400]))
+
+
+class CorrectiveAI(unittest.TestCase):
+    def setUp(self):
+        self.p = fake(1500, 30); self.base = lambda q: bt.run(q, sg.reversal_1d(q), 5)
+
+    def test_features_and_probabilities_ignore_the_future(self):
+        p, n = self.p, 1200; q = p.head(n); a, b = self.base(p), self.base(q)
+        X, Y = ca.features(p, a), ca.features(q, b)
+        np.testing.assert_allclose(X.iloc[:n], Y, atol=1e-9)
+        np.testing.assert_allclose(ca.walk_forward(p.dates, X, a.net, 2013)[:n], ca.walk_forward(q.dates, Y, b.net, 2013), atol=1e-9)
+
+    def test_learns_a_planted_regime_but_not_noise(self):
+        T = len(self.p.dates); g = np.random.default_rng(0); x = g.normal(size=T)
+        for strength in (2.0, 0.0):                         # best possible hit rate is 1/2 + atan(strength)/pi
+            best = .5 + np.arctan(strength) / np.pi
+            pnl = np.append(0, strength * x[:-1]) + g.normal(size=T)
+            prob = ca.walk_forward(self.p.dates, pd.DataFrame({"x": x}), pnl, 2013); m = np.isfinite(prob); m[-1] = False
+            hit = ((prob > .5) == np.append(pnl[1:] > 0, False))[m].mean()
+            self.assertAlmostEqual(hit, best, delta=.06, msg=f"strength {strength}")
+
+
+class Engine(unittest.TestCase):
+    def test_hand_worked_next_open(self):
+        d = pd.bdate_range("2020-01-01", periods=4); c = np.array([[100.], [110], [121], [121]]); o = np.array([[100.], [100], [110], [121]])
+        p = data.Panel(d, ["A"], o, np.maximum(o, c), np.minimum(o, c), c, c * 0 + 1, np.zeros(4))
+        dec = np.array([[1.], [np.nan], [0], [np.nan]])
+        r = bt.run(p, dec, cost_bps=10)
+        np.testing.assert_allclose(r.gross, [0, .10, .10, 0], atol=1e-12)        # buy 100 open d1, sell 121 open d3
+        np.testing.assert_allclose(r.turnover, [0, 1, 0, 1], atol=1e-12)
+        self.assertAlmostEqual((r.gross - r.net).sum(), 2 * 10 / 1e4)
+
+    def test_next_close_waits_a_day(self):
+        d = pd.bdate_range("2020-01-01", periods=4); c = np.array([[100.], [200], [220], [220]])
+        p = data.Panel(d, ["A"], c, c, c, c, c, np.zeros(4))
+        r = bt.run(p, np.array([[1.], [np.nan], [np.nan], [np.nan]]), 0, fill="next_close")
+        np.testing.assert_allclose(r.gross, [0, 0, .10, 0], atol=1e-12)          # misses the 100% jump on day 1
+
+    def test_drift_needs_no_trades_for_buy_and_hold(self):
+        p = fake(); dec = np.full(p.close.shape, np.nan); dec[0] = 1 / p.close.shape[1]
+        self.assertAlmostEqual(bt.run(p, dec, 5).turnover.sum(), 1.0)
+
+    def test_buy_and_hold_matches_prices(self):
+        p = fake(N=1); dec = np.full(p.close.shape, np.nan); dec[0] = 1
+        self.assertAlmostEqual(np.prod(1 + bt.run(p, dec, 0).gross), p.close[-1, 0] / p.open[1, 0], places=9)
+
+    def test_no_edge_in_noise(self):
+        for name, (_, _, f, kw, _, fill, _) in IDEAS.items():
+            s = []
+            for seed in range(4):
+                p = fake(1200, 60, seed); w = f(p, **kw)
+                r = bt.run_open_to_close(p, w, 0) if fill == "open_to_close" else bt.run(p, w, 0, 0, fill)
+                s.append(stats.sharpe(r.gross[300:]))
+            self.assertLess(abs(np.mean(s)), 1.2, name)
+
+    def test_finds_a_planted_reversal(self):
+        p = fake(1200, 60, 3); r = np.diff(np.log(p.close), axis=0, prepend=np.log(p.close[:1]))
+        for t in range(1, 1200): r[t] = r[t] - .2 * r[t - 1]
+        c = 50 * np.exp(np.cumsum(r, 0)); p.close = c; p.open = np.vstack([c[:1], c[:-1]])
+        self.assertGreater(stats.sharpe(bt.run(p, sg.reversal_1d(p), 0, 0).gross[100:]), 5)
+
+
+class Stats(unittest.TestCase):
+    def test_known_values(self):
+        self.assertAlmostEqual(stats.max_drawdown([.1, -.5, .2]), -.5)
+        self.assertAlmostEqual(stats.max_drawdown([-.1, .5]), -.1)
+        r = np.random.default_rng(0).normal(0, .01, 5000); self.assertAlmostEqual(stats.tstat(r, 0), r.mean() / r.std() * np.sqrt(5000), places=6)
+
+    def test_hurdle_matches_simulation(self):
+        g = np.random.default_rng(1); best = g.normal(0, 1, (20000, 20)).max(1).mean()
+        self.assertAlmostEqual(np.mean([stats.luck_hurdle(g.normal(0, 1, 20)) for _ in range(3000)]), best, delta=.1)
+
+    def test_chan_sample_size(self):
+        """Chan: a daily-rule backtest Sharpe of 1 needs 681 points for 95% confidence the true Sharpe is >= 0."""
+        n, sr = 681, 1 / np.sqrt(252); x = np.random.default_rng(2).normal(0, 1, n); x = (x - x.mean()) / x.std(ddof=1) * .01 + sr * .01
+        self.assertAlmostEqual(stats.prob_sharpe(x), .95, delta=.01)
+
+
+class Holdout(unittest.TestCase):
+    def test_locked(self):
+        with self.assertRaises(PermissionError): data.load("etfs", "holdout")
+
+    @unittest.skipUnless((data.CACHE / "etfs.npz").exists(), "build the data first")
+    def test_default_load_stops_before_holdout(self):
+        self.assertLess(data.load("etfs").dates[-1], pd.Timestamp(data.PERIODS["holdout"][0]))
+
+
+if __name__ == "__main__": unittest.main()
