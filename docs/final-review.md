@@ -75,7 +75,7 @@ asks for about 2.4. A fairer test of the drift needs smaller stocks and failed c
 | Does a volatility forecast need a model? | Settled: no. Average the last 6, 21 and 63 days until something beats it. |
 | Use a language model to read filings? | Settled: no. Filing times and earnings figures exist as tables. |
 | Pay for data with delisted companies? | Not now. No idea has earned it. Ask again when one passes dev and val. |
-| Use QuantConnect as a second test? | Same moment. It is free, but only the user can open the account. |
+| Use QuantConnect as a second test? | Not as a second test, since H9 failed the first. The user chose on 2026-12-23 to use it now for study 5: H9 with failed companies. |
 | Which paper trading account? Is the data ready in time? | After an idea passes. |
 | Add position sizing? Combine ideas? | After one idea passes, and after two. |
 | Is the profit only a known factor? | Before any pass is called a success. |

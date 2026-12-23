@@ -134,3 +134,61 @@ NEWS_IDEAS = registry({
     [dict(hold=20), dict(hold=60), dict(min_move=.5), dict(min_move=2.0)],
     "either", "Longs ride good news in firms that later grew into the index, but shorts miss bad news in firms that failed."),
 })
+
+STUDY5 = """Registered on 2026-12-23, before any of it ran on any prices. It runs on QuantConnect, whose prices include companies that failed.
+Known by then: H9 failed in study 4 on large stocks that survived. Its net Sharpe was 0.23 in dev and -0.02 in val, and it broke even
+at 4.8 bp in val, while moves on earnings days earned more than other moves in both periods. So val is not fresh for the idea, and
+some of these stocks were in study 4 too. The author, an AI model, also knows published work that finds this drift stronger in small
+stocks.
+Claim: as H9. Investors take in earnings news slowly, and more slowly where fewer of them look.
+Rule and settings: exactly those of H9, with its five settings. What differs is the stocks, the costs, and what is needed because
+stocks can now vanish. QuantConnect's own orders are not used, since a free test may place only 10,000. The program holds a copy of our
+signal, backtest and scoring code and does its own accounting. The log of tries cannot see it, so its tries are added by hand below.
+Prices: QuantConnect's daily prices from 2003, adjusted for splits and dividends, also for dollar volume and the tests below.
+Stocks: every day, those ranked 301 to 1,300 by median dollar volume over the past 60 days (at least 40 present). They replace the 300
+in every part of the rule. As in the code of study 4, a move is measured against the average of the stocks ranked the day before, and
+the hedge and mark 6 use those ranked the same day. A stock already followed after its earnings is kept if it leaves the ranks.
+ - First come companies for which QuantConnect has company data. That leaves out funds, foreign shares traded as receipts, and shares
+   not on an exchange. The data's other fields are not used, since many hold today's values on past dates.
+ - Of those, the 2,500 with the highest dollar volume on the first trading day of each month are added to a list. A stock on the list
+   has prices from the next trading day on, never earlier ones, so it can be ranked after 40 days. It stays until its prices end.
+ - Its SEC company number, from the company data or else the symbol list, links it to data/releases.txt. A stock without one can be
+   ranked and hedged with, but has no earnings days.
+Earnings day: as in study 4, the first trading day whose 4 pm close came after the filing.
+Costs: 15 bp each way, three times what we charge the 300 largest, for wider spreads and more market impact. 100 bp a year to borrow,
+twice as much, since fewer shares of smaller companies are held by lenders. Both are judgements. The break-even cost is printed, so another view of costs can be checked.
+A day without a price, with prices later: the last close stands in for it, so a position is kept and the move on return counts.
+When prices end before 2020-12-31: every position in the stock, hedge included, is closed at its last close, the usual cost is charged,
+and its earnings moves no longer count. If the last close is below half the highest close of the 120 trading days up to it, the company
+counts as failed: a long position loses another 55% of its value on the next trading day. That is the loss Shumway and Warther (1999)
+found for failed Nasdaq companies, larger than the 30% of Shumway (1997) for the other exchanges. A short position gains nothing extra,
+so both sides get the less favourable treatment. A company that sank slowly is missed, which favours longs.
+Data checks, all needed before any profit is computed. If one fails, the program names it and stops. "Seen" stocks are ranked that day
+and had an earnings release in the past 365 days.
+ A. At least 7 of these 8 are on the list, with prices ending in the year given: Lehman (LEH), Bear Stearns (BSC), Countrywide (CFC) and
+    Circuit City (CC) 2008, Blockbuster (BBI) 2010, RadioShack (RSH) 2015, SunEdison (SUNE) 2016, Sears Holdings (SHLD) 2018.
+ B. On at least 99% of days from 2004 there are 1,000 ranked stocks.
+ C. In dev and in val, at least 80% of ranked stocks are seen, on average over days (study 4 saw filings of any kind for 90%, 94%).
+ D. In each year from 2004 to 2020, earnings days of seen stocks, divided by the average number seen, are between 3 and 5.5.
+ E. In dev and in val, the average size of the daily return of seen stocks, up or down, is at least 2 times as large on earnings days as
+    on their other days (2.7 and 2.9 for study 4's stocks).
+ F. Of the stocks that were ranked at some time and failed, at least 60% had an earnings release in the 365 days up to their last price.
+    Otherwise the missing links would be mostly failed companies, the very ones this study is for.
+Only a fault in reading the data may be repaired after a failed check. If a fault in the program is found after profits were seen, it is
+described, both results are kept, the later one counts, and its 8 tries are added to the 79. Every run is noted in issue 48. If a check
+keeps failing, the idea stays untested here, and the user decides what comes next.
+Periods: dev is 2004-2015, val is 2016-2020. 2021 on stays sealed: the program's end date is 2020-12-31, no data can be asked for after
+it, the earnings table ends there, and the program stops if any date it holds is later.
+Pass marks: 1 to 6 as registered for H9 in study 4, with the default setting and after all costs above. In mark 5 beta is to the average
+ranked stock. Mark 6 compares earnings days with other days of seen stocks. If a stock's prices end during the holding time, mark 6 uses
+its last close, less 55% if it failed, on both sides of the comparison and in the average.
+The luck hurdle counts 79 tries: the 71 of study 4 and 8 here (5 settings, mark 6, and the two sums of the comparison below). Its spread
+comes from the dev Sharpes of studies 1 and 3 and of the five settings here, the same recipe as in study 4.
+Comparison, not part of the verdict: the default setting on ranks 1 to 300 at study 4's costs, with its own mark 6 and the same treatment
+when prices end. Its lower costs favour it, so compare the results before costs. It has other data than study 4, so it can suggest,
+but not prove, whether missing companies or smaller stocks explain a difference.
+What follows once it is scored: all marks met, a second builder repeats it and the user decides about the holdout. Only mark 4 missed, it is a lead, and
+the user decides whether data we can keep are worth paying for. Anything else, H9 is dropped, and no other ranks, costs or settings
+are tried on it."""
+STUDY5_TRIES = 79
+STUDY5_SETUP = dict(ranks=(301, 1300), listed=2500, cost_bps=15, borrow_bps=100, failed_below=.5, failed_days=120, failed_loss=.55)

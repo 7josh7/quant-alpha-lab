@@ -53,10 +53,14 @@ a free test may place at most 10,000 orders. H4 trades far more than that. The p
 - Helps with: platform
 - Status: accepted
 - Settled by: the user opening a free account, and one small test that shows a known failed company in the data
-- Revisit: when an idea with few trades passes dev and val here
+- Revisit: when study 5 has run
 
 It could replace the paid price file for ideas that trade monthly or on events. It would also be a real second test, since
 their program, prices and cost model share nothing with ours.
+
+On 2026-12-23 the user opened a free account and chose to use it now, before any idea passed. Study 5 tests H9 there, because study 4
+could not test it on companies that failed. This is not a second test: H9 did not pass the first. An agent may not work the
+website, and the free plan has no official connection for one, so the user starts each run.
 
 ## Exercise
 
