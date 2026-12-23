@@ -78,6 +78,22 @@ Notes on both books are in `BOOK_NOTES.md`. Do the exercise before moving on. Ea
 | 9 | HOAIT 8 | `study2.py` | Add one feature with a reason behind it. It must beat the dispersion rule, not just the primary. |
 | 10 | QT 4-5; HOAIT 1 | - | Paper trade the survivor. HOAIT 7 (option hedging) and 9 (LLMs) are optional for this project. |
 
+## Chapter records
+What we take from the books goes into `records/`, one Markdown file per unit: `qt-01.md` to `qt-08.md`, and `hoait-01.md`
+to `hoait-09.md` with chapter 6 split into `hoait-06-ex01-05.md`, `-ex06-10`, `-ex11-15` and `-ex16-19`.
+Copy the layout from `records/sample/sample.md`, an invented record that shows every entry type.
+
+    python -m alphalab.records                 # check the records and rebuild records/lists/
+    python -m alphalab.records records/sample  # the same for the sample
+
+- To review an entry, set its `Status` to `accepted` or `rejected`, or edit it. Rejected entries stay in the record but
+  not in the lists.
+- If anything is wrong, the command prints every problem, leaves the lists as they were and exits with an error.
+- Never edit `records/lists/`; the command overwrites it. Edit the record.
+- Read the questions first. The agent's answers are at the end of each record, and the lists leave them out.
+- Write your own answers in `my-answers/` (create it if it is missing). Git ignores that folder, so they stay on your
+  computer.
+
 ## Next study (not started)
 Test "H4 + dispersion rule" on data that can support it: official opening-auction prices, delisted companies included.
 If it survives, open the holdout once with `data.open_holdout(kind, reason)`, which records every look.
