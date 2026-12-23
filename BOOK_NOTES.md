@@ -1,17 +1,8 @@
-# Notes on the two books
+# Notes on Hands-On AI Trading
 
-My summary, in my own words. Read: all of QT; HOAIT preface, introduction and chapters 1-4, 7 and 9 in full, 8 up to its
+My summary of HOAIT, in my own words. The notes on QT have moved to `records/qt-01.md` to `qt-08.md`. Read: preface, introduction and chapters 1-4, 7 and 9 in full, 8 up to its
 closing pages, 5 up to its ranking example, and 6 through part of example 8. For HOAIT examples 8-19 I read the published
 code and its notes, not the book's text.
-
-## Quantitative Trading, 2nd ed. (Chan): the ideas to keep
-- Prefer simple strategies in niches too small for large funds.
-- Costs decide most outcomes. He uses about 5 bp one-way for S&P 500 stocks and 1 bp for E-mini futures.
-- Sizing: Kelly leverage is mean / variance. Use half of it or less, capped by the drawdown you can bear.
-- Mean reversion and momentum need different exits. Cointegration is not correlation. For a mean-reverting spread,
-  the half-life suggests the holding period.
-- Watch for: the natural-gas seasonal is described as profitable 14 years running, but its own table shows losses in
-  2009, 2010, 2012 and 2015.
 
 ## Hands-On AI Trading: how to use it
 - The introduction says example settings were chosen to illustrate performance. Treat results as demonstrations.
