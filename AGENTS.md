@@ -1,3 +1,29 @@
+# quant-alpha-lab
+
+Two goals, the first weighing more: a backtesting platform we can trust, and strategies worth trading. The two books, QT
+and HOAIT, feed both.
+
+## Who decides
+
+The user has delegated judgement on chapter records and is reading the books later, at their own pace. Judge entries
+yourself and keep moving; bring the user results and decisions, not review work. These stay theirs: anything public (push,
+issues), spending money, opening the 2021+ holdout, and real trades.
+
+## Answering the user's questions
+
+Answers must agree with the book, the platform and the results so far. Before answering:
+
+1. Look in `records/` for the chapter, then reopen the book's own section if the record does not settle it.
+2. Check the current code and `results/`, not memory, for what the lab does and found.
+3. Say which part is the book's view (with chapter and section), which is our evidence, and which is your opinion. Where
+   they disagree, say so and which one you trust.
+
+If the user is working through a lesson, let them try before giving its answer.
+
+## Reading a chapter
+
+Use the `read-chapter` skill.
+
 ## Agent skills
 
 ### Issue tracker
