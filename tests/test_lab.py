@@ -16,13 +16,44 @@ def fake(T=700, N=40, seed=0):
 
 
 class LookAhead(unittest.TestCase):
-    """Chan's truncation test: delete the future; past decisions must not move."""
-    def test_truncation(self):
+    """Past decisions must survive cutting the future or rescaling one name."""
+    def assert_truncation(self, f, **kw):
         p = fake()
-        for name, (_, _, f, kw, *_rest) in IDEAS.items():
-            full = f(p, **kw)
-            for n in (400, 401, 555, 699):
-                np.testing.assert_allclose(f(p.head(n), **kw), full[:n], atol=1e-12, err_msg=name)
+        full = f(p, **kw)
+        for n in (100, 150, 400, 401, 555, 699):
+            np.testing.assert_allclose(f(p.head(n), **kw), full[:n], atol=1e-12, err_msg=f"{f.__name__} at {n}")
+
+    def test_truncation(self):
+        for _, _, f, kw, *_rest in IDEAS.values():
+            self.assert_truncation(f, **kw)
+
+    def test_truncation_catches_trading_during_fit(self):
+        def cheat(p):
+            year = p.close[:252]
+            return (p.close - year.mean(axis=0)) / year.std(axis=0)
+
+        with self.assertRaises(AssertionError):
+            self.assert_truncation(cheat)
+
+    def assert_scale_invariant(self, f, **kw):
+        p, q = fake(seed=2), fake(seed=2)  # All six ideas trade S0 with this seed.
+        weights = f(p, **kw)
+        self.assertTrue((np.abs(weights[:-1, 0]) > 0).any(), f"{f.__name__} never trades S0")
+        for prices in (q.open, q.high, q.low, q.close):
+            prices[:, 0] *= 2
+        q.volume[:, 0] /= 2
+        np.testing.assert_allclose(f(q, **kw), weights, atol=1e-12, err_msg=f"{f.__name__} changed after scaling S0")
+
+    def test_scaling_one_name(self):
+        for _, _, f, kw, *_rest in IDEAS.values():
+            self.assert_scale_invariant(f, **kw)
+
+    def test_scaling_catches_a_price_filter(self):
+        def under_50(p):
+            return (p.close < 50).astype(float)
+
+        with self.assertRaisesRegex(AssertionError, "changed after scaling S0"):
+            self.assert_scale_invariant(under_50)
 
     def test_gap_signal_sees_only_the_open(self):
         p, q = fake(), fake(); t = 500

@@ -56,7 +56,7 @@ versions, which is itself a warning.
 The environment lives in `.venv` (Python 3.12, from Anaconda). It does not touch your other environments.
 
     .venv\Scripts\activate                     # PowerShell; do this first in every new terminal
-    python -m pytest -n 4 tests                # 66 tests, including look-ahead tests
+    python -m pytest -n 4 tests                # 69 tests, including look-ahead tests
     python study1.py                           # the six ideas
     python study2.py                           # corrective AI
     python diagnose.py ; python diagnose_gap.py
