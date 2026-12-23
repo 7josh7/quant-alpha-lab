@@ -1,7 +1,25 @@
-"""The six ideas. Each function turns a Panel into decision weights. Gross exposure is about 1 (0.5 long, 0.5 short)."""
+"""The ideas. Each function turns a Panel into decision weights. Gross exposure is about 1; H1-H6 are about half long,
+half short, H7 holds more of its calm side so that both sides carry the same market risk."""
 from __future__ import annotations
 import numpy as np, pandas as pd
+from pandas.tseries.holiday import (AbstractHolidayCalendar, Holiday, nearest_workday, sunday_to_monday,
+                                    USMartinLutherKingJr, USPresidentsDay, GoodFriday, USMemorialDay,
+                                    USLaborDay, USThanksgivingDay)
 from .backtest import close_returns
+
+
+class NYSE(AbstractHolidayCalendar):
+    rules = [
+        Holiday("New Year", month=1, day=1, observance=sunday_to_monday),
+        USMartinLutherKingJr, USPresidentsDay, GoodFriday, USMemorialDay,
+        Holiday("Juneteenth", month=6, day=19, start_date="2022-01-01", observance=nearest_workday),
+        Holiday("Independence Day", month=7, day=4, observance=nearest_workday),
+        USLaborDay, USThanksgivingDay,
+        Holiday("Christmas", month=12, day=25, observance=nearest_workday),
+    ]
+
+
+NYSE_DAYS = pd.offsets.CustomBusinessDay(calendar=NYSE()).calendar
 
 
 def _roll(x, n, f, minp=None):
@@ -17,10 +35,10 @@ def _unit(w):
     return np.nan_to_num(np.divide(w, g, out=np.zeros_like(w), where=g > 0))
 
 def _month_end(dates):
-    """True on the last trading day of each month that is followed by another month in the CALENDAR
-    (uses the business-day calendar, not the next row, so truncating the data changes nothing)."""
-    nxt = dates + pd.offsets.BDay(1)
-    return np.asarray(nxt.month != dates.month)
+    """Last scheduled NYSE session, known without the next row."""
+    days = dates.to_numpy(dtype="datetime64[D]")
+    nxt = days.astype("datetime64[M]") + np.timedelta64(1, "M")
+    return days == np.busday_offset(nxt, -1, roll="forward", busdaycal=NYSE_DAYS)
 
 def _only_on(w, days):
     w = w.copy(); w[~days] = np.nan; return w
@@ -82,3 +100,31 @@ def shock_drift(p, sigmas=3.0, hold=20, volume_mult=2.0, universe=300):
     w = w - np.where(ok, w.sum(1, keepdims=True) / np.maximum(ok.sum(1, keepdims=True), 1), 0)   # hedge the net
     g = np.abs(w).sum(1, keepdims=True)
     return w / np.maximum(g, 1.0)
+
+def average_liquid(p, n, returns=None):
+    """Mean return of the n stocks that were liquid at yesterday's close."""
+    was_liquid = _lag(liquid(p, n).astype(float)) == 1
+    r = close_returns(p) if returns is None else returns
+    return np.nanmean(np.where(was_liquid, r, np.nan), axis=1)
+
+def trailing_beta(p, lookback=252, universe=300):
+    """Each stock's beta to the average liquid stock, over the last `lookback` days (at least 80% of them present)."""
+    r = close_returns(p)
+    m = average_liquid(p, universe, r)[:, None]
+    both = np.isfinite(r) & np.isfinite(m)
+    x, y = np.where(both, m, np.nan), np.where(both, r, np.nan)
+    mean = lambda z: _roll(z, lookback, "mean", int(.8 * lookback))
+    var = mean(x * x) - mean(x) ** 2
+    return np.divide(mean(x * y) - mean(x) * mean(y), var, out=np.full_like(r, np.nan), where=var > 1e-12)
+
+def calm_minus_wild(p, lookback=252, universe=300):
+    """H7. Long the low-beta half, short the high-beta half, by rank; each side sized to the same beta; monthly."""
+    beta = np.where(liquid(p, universe), trailing_beta(p, lookback, universe), np.nan)
+    rank = pd.DataFrame(beta).rank(axis=1).to_numpy()
+    k = np.nan_to_num(rank - np.nanmean(rank, axis=1, keepdims=True))
+    side = lambda s: np.divide(s, s.sum(1, keepdims=True), out=np.zeros_like(s), where=s.sum(1, keepdims=True) > 0)
+    long, short = side(np.maximum(-k, 0)), side(np.maximum(k, 0))
+    risk = lambda s: np.nansum(s * beta, axis=1, keepdims=True)
+    a, b = risk(long), risk(short)
+    w = np.divide(b * long - a * short, a + b, out=np.zeros_like(beta), where=(a > 0) & (b > 0))
+    return _only_on(w, _month_end(p.dates))

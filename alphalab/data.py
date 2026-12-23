@@ -6,7 +6,7 @@ Two data sets, with very different quality:
           company that failed or was dropped is missing. Backtests on them are flattered.
 """
 from __future__ import annotations
-import dataclasses, datetime as dt, json, pathlib
+import dataclasses, datetime as dt, json, pathlib, sys
 import numpy as np, pandas as pd
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -20,6 +20,7 @@ PERIODS = {                                   # fixed before any backtest was ru
     "holdout": ("2021-01-01", "2025-12-31"),  # look once, ever (see open_holdout)
 }
 FIELDS = ("open", "high", "low", "close", "volume")
+FIRST_TRADING_DAY = {"GOOG": "2014-04-03"}  # Earlier bars duplicate GOOGL.
 
 
 @dataclasses.dataclass
@@ -66,21 +67,42 @@ def build() -> None:
     e = pd.read_csv(SRC / "df_etf_adj.csv", index_col=0, parse_dates=True)
     np.savez(CACHE / "etfs.npz", dates=e.index.values, names=np.array(e.columns.tolist()), cash=_cash(e.index),
              close=e.to_numpy(float))
+    split()
 
 
-def _load(kind) -> Panel:
-    z = np.load(CACHE / f"{kind}.npz")
-    get = lambda f: z[f].astype(float) if f in z.files else np.full(z["close"].shape, np.nan)
-    p = Panel(pd.DatetimeIndex(z["dates"]), z["names"].tolist(), *(get(f) for f in FIELDS), z["cash"])
+def split() -> None:
+    for kind in ("stocks", "etfs"):
+        with np.load(CACHE / f"{kind}.npz") as z:
+            visible = z["dates"] <= np.datetime64(PERIODS["val"][1])
+            np.savez(CACHE / f"{kind}_visible.npz", names=z["names"],
+                     **{f: z[f][visible] for f in z.files if f != "names"})
+
+
+def _load(kind, *, visible=True) -> Panel:
+    path = CACHE / (f"{kind}_visible.npz" if visible else f"{kind}.npz")
+    if visible and not path.exists():
+        raise FileNotFoundError(f"{path} missing. Run python -m alphalab.data split")
+    with np.load(path) as z:
+        dates = pd.DatetimeIndex(z["dates"])
+        if visible and (dates > PERIODS["val"][1]).any():
+            raise ValueError(f"{path} extends into the holdout. Run python -m alphalab.data split")
+        get = lambda f: z[f].astype(float) if f in z.files else np.full(z["close"].shape, np.nan)
+        p = Panel(dates, z["names"].tolist(), *(get(f) for f in FIELDS), z["cash"])
     return _clean(p) if kind == "stocks" else p
 
 
 def _clean(p: Panel) -> Panel:
-    """Blank out bars that cannot be right: non-positive prices, or an open outside the day's range."""
+    """Blank invalid bars and history before a share class traded.
+    High, low and close are unknown at the open. These checks blank no valid opens
+    in the visible stock file. Run the open check again when the file changes.
+    """
     bad = ~((p.open > 0) & (p.close > 0) & (p.low > 0))
     tol = 1e-4
     bad |= (p.open > p.high * (1 + tol)) | (p.open < p.low * (1 - tol))
     bad |= (p.close > p.high * (1 + tol)) | (p.close < p.low * (1 - tol))
+    for ticker, first in FIRST_TRADING_DAY.items():
+        if ticker in p.names:
+            bad[p.dates < first, p.names.index(ticker)] = True
     for f in FIELDS:
         getattr(p, f)[bad] = np.nan
     return p
@@ -99,7 +121,7 @@ def open_holdout(kind: str, reason: str) -> Panel:
     looks = json.loads(log.read_text()) if log.exists() else []
     looks.append({"when": dt.datetime.now().isoformat(timespec="seconds"), "data": kind, "reason": reason})
     log.write_text(json.dumps(looks, indent=1))
-    return _load(kind)
+    return _load(kind, visible=False)
 
 
 def mask(dates, period: str) -> np.ndarray:
@@ -108,6 +130,11 @@ def mask(dates, period: str) -> np.ndarray:
 
 
 if __name__ == "__main__":
+    if sys.argv[1:] == ["split"]:
+        split()
+        sys.exit()
+    if sys.argv[1:]:
+        sys.exit("Usage: python -m alphalab.data [split]")
     build()
     for k in ("stocks", "etfs"):
         p = load(k)

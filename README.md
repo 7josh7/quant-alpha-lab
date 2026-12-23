@@ -6,47 +6,134 @@ Educational research on historical data. Nothing here is a recommendation to tra
 
 ## Where it stands: no tradable alpha found yet
 
-Six ideas and 23 settings were written down before testing (`alphalab/registry.py`). None passed.
+Seven ideas and 28 settings were written down before testing (`alphalab/registry.py`). None passed.
+[The final review](docs/final-review.md) ranks the ideas from both books and says what comes next.
 Sharpe ratios below are annual, after costs of 5 bp one-way for stocks and 3 bp for ETFs unless marked gross.
+Break-even is the one-way trading cost the idea can cover after paying to borrow shares.
+A negative number means it loses money even if trading is free.
 
-| Idea | Dev gross | Dev net | Val gross | Val net | Why it failed |
-|---|---|---|---|---|---|
-| H1 ETF trend, 12 months | 0.59 | 0.56 | -0.12 | -0.18 | Stopped working after 2015 |
-| H2 one-day stock reversal | 0.93 | -1.05 | 0.72 | -1.34 | Costs: breaks even at 2.4 bp |
-| H3 five-day stock reversal | 1.05 | 0.38 | 0.69 | 0.09 | Costs: breaks even at about 8 bp in dev, less in val |
-| H4 fade opening gaps | 3.05 | 2.07 | 1.25 | 0.12 | Decay, costs, and prices we may not get |
-| H5 12-1 stock momentum | 0.06 | 0.00 | -0.21 | -0.27 | Nothing there in this universe |
-| H6 drift after big moves | 0.00 | -0.34 | -0.46 | -0.78 | Nothing there |
+Days count all scored trading days, including days with no trades. Brackets give a 90% confidence interval
+for each Sharpe assuming independent, normally distributed daily returns. Correlated returns or heavy tails
+can make these intervals misleading.
+
+| Idea | Period | Days | Gross [90%] | Net [90%] | Why it failed |
+|---|---|---:|---:|---:|---|
+| H1 ETF trend, 12 months | dev | 1883 | 0.62 [0.01, 1.22] | 0.59 [-0.02, 1.19] | Negative net Sharpe in val |
+| | val | 1259 | -0.14 [-0.88, 0.59] | -0.20 [-0.93, 0.54] | |
+| H2 one-day stock reversal | dev | 3745 | 0.93 [0.51, 1.36] | -1.05 [-1.47, -0.62] | Breaks even at 2.3 bp in dev |
+| | val | 1259 | 0.72 [-0.02, 1.45] | -1.34 [-2.08, -0.60] | |
+| H3 five-day stock reversal | dev | 3745 | 1.05 [0.63, 1.48] | 0.39 [-0.04, 0.82] | Breaks even at 8.1 bp in dev, less in val |
+| | val | 1259 | 0.69 [-0.05, 1.43] | 0.09 [-0.65, 0.83] | |
+| H4 fade opening gaps | dev | 3745 | 3.08 [2.65, 3.51] | 2.09 [1.66, 2.52] | Decay, costs and uncertain fills |
+| | val | 1259 | 1.25 [0.51, 1.99] | 0.12 [-0.61, 0.86] | |
+| H5 12-1 stock momentum | dev | 3745 | 0.05 [-0.38, 0.48] | -0.01 [-0.44, 0.41] | No edge in this universe |
+| | val | 1259 | -0.21 [-0.95, 0.52] | -0.27 [-1.01, 0.47] | |
+| H6 drift after big moves | dev | 3745 | -0.03 [-0.46, 0.40] | -0.37 [-0.80, 0.06] | No edge |
+| | val | 1259 | -0.46 [-1.20, 0.28] | -0.78 [-1.51, -0.04] | |
+| H7 calm minus wild stocks | dev | 3745 | 0.29 [-0.13, 0.72] | 0.26 [-0.17, 0.68] | Too weak, and only the market in val |
+| | val | 1259 | 0.14 [-0.60, 0.87] | 0.10 [-0.63, 0.84] | |
 
 Periods: dev = through 2015, val = 2016-2020, holdout = 2021 on. **The holdout has never been opened.**
 
-**Corrective AI (HOAIT ch. 8) failed its test too.** On H4 it raised val Sharpe from 0.12 to 0.73, but the 90% interval
-for the gain is -0.18 to +1.45, and one of five copies trained on shuffled labels scored higher (0.88). A one-line rule
-also did better: trade only when stocks are more spread out than usual (val 0.83, gain +0.25 to +1.18). On H3 it added
-little (0.09 to 0.16). These model scores move by up to about 0.3 between scikit-learn versions, which is itself a warning.
+### Corrective AI (HOAIT ch. 8)
 
-**The best lead is H4 plus that one-line rule**, and it is only a lead:
-- The rule was chosen after seeing val, so val can no longer confirm it.
-- H4 holds about 7 names a day with some 20% in the largest one.
-- Its profit leans on trades filled at the day's low or high. Such trades win by construction, so this does not prove
-  the data is bad, but Yahoo opening prices cannot show we would have got those fills.
+**Corrective AI failed its test.** On H3, the idea alone scored higher.
+On H4, the best shuffled copy and the dispersion rule both scored higher.
+The dispersion rule trades only when stock returns are more spread out than usual.
+For both H3 and H4, the 90% interval for the AI's gain includes zero.
+
+All [scores](results/study2.txt) cover the same 1259 val days. Each gain is relative to the idea traded on its own.
+
+| Idea | Val net Sharpe [90%] | 90% interval for gain |
+|---|---:|---:|
+| H3 alone | 0.09 [-0.65, 0.83] | n/a |
+| H3 with AI | 0.06 [-0.68, 0.79] | -0.56 to +0.50 |
+| H4 alone | 0.12 [-0.61, 0.86] | n/a |
+| H4 with AI | 0.57 [-0.17, 1.30] | -0.41 to +1.33 |
+| H4 with the best shuffled copy (`shuffle2`) | 0.58 [-0.16, 1.31] | -0.09 to +1.03 |
+| H4 with the dispersion rule | 0.83 [0.09, 1.56] | +0.25 to +1.18 |
+
+Removing one duplicate stock out of 503 moved val net Sharpe by up to 0.56[^shuffle] for models trained on
+shuffled answers, so we treat differences that size between models as noise.
+These model scores move by up to about 0.3 between scikit-learn versions, which is itself a warning.
+
+[^shuffle]: Before the cost fix, H4 `shuffle3` fell from 0.35 to -0.21 when we removed the duplicate
+    in commit `80675dc`. The unrounded scores differed by 0.555.
+
+### H4 opening gaps
+
+**H4 with the dispersion rule is still our best lead.** We chose the rule after seeing val, so val cannot confirm it.
+H4 alone concentrates its bets in a few stocks. The table shows the range of [yearly medians](results/diagnose_gap.txt).
+
+| Period | Stocks held per day | Largest position |
+|---|---:|---:|
+| dev | 5 to 10 | 18% to 25% |
+| val | 5 to 7 | 16% to 26% |
+
+Much of H4's profit comes from buying at the day's low or selling short at the high.
+Those trades win by construction. That alone does not prove the data is bad.
+Yahoo opening prices cannot tell us whether we could have traded at those prices.
+
+## What the averages hide
+
+[The full tables](results/profile.txt) give net Sharpe by calendar year and the side and capital figures for
+both periods. Months and drawdowns span dev and val together after warm-up. A month counts if its compounded
+net return is positive. Days under water count consecutive closes below the previous peak, even at the end.
+
+| Idea | Months up | Longest under water (trading days) | Val gross long / short per year | Val capital, median / 5th percentile ($M) |
+|---|---:|---:|---:|---:|
+| H1 | 53.3% | 738 | 1.65% / -2.47% | n/a |
+| H2 | 26.8% | 4,945 | 13.32% / -6.85% | 48.78 / 24.31 |
+| H3 | 50.2% | 2,280 | 9.03% / -4.59% | 379.75 / 252.99 |
+| H4 | 63.2% | 1,308 | -2.21% / 24.80% | 7.60 / 2.47 |
+| H5 | 53.1% | 3,140 | 8.76% / -10.66% | 137.68 / 98.12 |
+| H6 | 43.9% | 4,854 | 5.17% / -8.19% | 103.32 / 50.59 |
+| H7 | 55.6% | 1,458 | 7.99% / -6.86% | 106.55 / 75.78 |
+
+Gross contributions are daily averages times 252. H1 and H7 charge longs and credit shorts for cash on positions held during the day.
+On stock order days, capital is the amount at which any order first reaches 1% of that stock's average daily
+dollar volume over the previous 20 trading days. H4 counts entries only.
 
 ## What flatters these numbers
-- The stock file holds only companies in the S&P 500 in 2025. Equal-weighting them earns 17.2% a year for 2007-2020;
-  the real index fund earned 10.7%. Part of that is equal weighting, much of it is hindsight.
+- The stock file holds only companies in the S&P 500 in 2025. From June 2007 to December 2020, an equally weighted
+  portfolio of those stocks earned 17.2% a year. The index fund earned 10.7%. Both weighting and hindsight matter.
 - "Liquid" is measured at the time, but membership of the file is not.
+- Before 3 April 2014, GOOG duplicates GOOGL in the stock file, so we keep only GOOGL for those dates.
 - H4 assumes you see the opening price and still trade at it.
-- The deflated-Sharpe hurdle (1.90) is harsh here because the ideas differ so much in cost. Every idea also fails a
-  plain dev or val threshold, so no verdict depends on it.
+- The deflated-Sharpe hurdle is 1.92 in Study 1. That is the best Sharpe we expect from luck alone across 23 settings.
+  In Study 3 it is 1.81 across 28.
+  Trading costs vary widely across ideas. Every idea also fails a dev or val threshold, so the hurdle changes no verdict.
 - The author of the code (an AI model) knows market history after 2020. Only paper trading is truly out of sample.
+
+### Which way does 2025 membership push each result?
+
+We miss companies that failed, were bought or shrank out of the index. We also include smaller companies
+before they grew into it, if they were liquid enough. These are judgments about the likely effect on both
+sides of each trade (QT ch. 3, Example 3.3). We cannot measure it from this file.
+
+- **H1 ETF trend (little).** Both sides trade funds. The choice of funds can still reflect hindsight.
+- **H2 one-day reversal (flatters).** The biggest daily drops get the biggest long bets. Avoiding collapses
+  likely saves more than shorts lose on rising future members.
+- **H3 five-day reversal (flatters).** Overlapping bets can keep buying a failing firm. Skipping those losses
+  likely matters more than shorting future members as they rise.
+- **H4 gap reversal (either).** After a gap down, longs avoid some failing firms that keep falling. After a gap
+  up, shorts can lose on future members that keep rising. Both trades end at the close.
+- **H5 momentum (hurts).** Some of the past year's losers keep falling until they leave the index. Missing those
+  profitable shorts likely costs more than longs gain from holding future members.
+- **H6 shock drift (either).** Longs can benefit when good news lifts future members further. Shorts miss
+  continued falls after bad news at companies that drop out.
+- **H7 calm minus wild (hurts).** Shorts miss wild companies that failed and include wild ones that later grew into
+  the index.
 
 ## Set up and run
 The environment lives in `.venv` (Python 3.12, from Anaconda). It does not touch your other environments.
 
     .venv\Scripts\activate                     # PowerShell; do this first in every new terminal
-    python -m pytest -n 4 tests                # 59 tests, including look-ahead tests
+    python -m pytest -n 4 tests                # 106 tests, including look-ahead tests
     python study1.py                           # the six ideas
+    .venv/Scripts/python.exe profile_ideas.py  # rebuild results/profile.txt
     python study2.py                           # corrective AI
+    python study3.py                           # calm stocks against wild ones
     python diagnose.py ; python diagnose_gap.py
     jupyter lab                                # notebooks
 
@@ -56,6 +143,8 @@ To rebuild `.venv` from scratch: `C:\Users\djfre\anaconda3\python.exe -m venv .v
 `pip install -r requirements.lock.txt` (exact versions used here). `requirements-deep.txt` lists the large
 deep-learning packages; they are not installed. `data/` holds a ready cache, so `../LCC-QWIM` and the Fed yield file in
 `../numeraxial` are needed only to rebuild it with `python -m alphalab.data`.
+Studies read only `stocks_visible.npz` and `etfs_visible.npz`. Both end on 2020-12-31.
+If you have only the full files, run `python -m alphalab.data split` once.
 
 The books' QuantConnect examples (`from AlgorithmImports import *`) do not run in this environment. They need a free
 QuantConnect account, which you create yourself.
@@ -63,15 +152,15 @@ QuantConnect account, which you create yourself.
 Read in this order: `registry.py`, `backtest.py`, `signals.py`, `stats.py`, `corrective.py`.
 
 ## Work through it with the books
-Notes on both books are in `BOOK_NOTES.md`. Do the exercise before moving on. Each needs a few lines of code.
+Start with `records/`, which covers both books. Do the exercise before moving on. Each needs a few lines of code.
 
 | Step | Read | Look at | Exercise |
 |---|---|---|---|
-| 1 | QT 1-2; HOAIT 3 | `registry.py` | Write your own idea as "a change in X leads to Y because Z". Add it as H7 before running anything. |
+| 1 | QT 1-2; HOAIT 3 | `registry.py` | Write your own idea as "a change in X leads to Y because Z". Add it as H8 before running anything. |
 | 2 | QT 3; HOAIT 2 (look-ahead) | `backtest.py`, `tests/` | Remove the one-day delay in `run` and see which tests catch it. Note how far H2's Sharpe jumps. |
 | 3 | QT 3 (costs, sample size) | `diagnose.py` | Find the cost at which H3 breaks even in val. Compare it with your broker's real costs. |
 | 4 | HOAIT 2 (sensitivity), QT 3 (snooping) | `stats.py`, `study1.py` | Test 100 random signals. Compare the best one with `luck_hurdle`. |
-| 5 | QT 7 (reversion, momentum, exits) | `signals.py` | Run your H7. Record the result, pass or fail. |
+| 5 | QT 7 (reversion, momentum, exits) | `signals.py` | Run your H8. Record the result, pass or fail. |
 | 6 | QT 6 (Kelly, risk) | `stats.py` | Compute half-Kelly leverage for H3 from dev. What drawdown would val have given you? |
 | 7 | HOAIT 4-5 | `corrective.py` | Replace the trees with logistic regression. If it does as well, prefer it. |
 | 8 | HOAIT 6, examples 3, 4, 10, 13 | your notes | For each: what is the baseline, how many settings were tried, what is out of sample? Example 13 is long-only as coded. |
@@ -86,14 +175,21 @@ Copy the layout from `records/sample/sample.md`, an invented record that shows e
     python -m alphalab.records                 # check the records and rebuild records/lists/
     python -m alphalab.records records/sample  # the same for the sample
 
-- To review an entry, set its `Status` to `accepted` or `rejected`, or edit it. Rejected entries stay in the record but
-  not in the lists.
+- The agent judges its own entries, and each record says so. To overrule one, set its `Status` to `accepted` or
+  `rejected`, or edit it. Rejected entries stay in the record but not in the lists.
 - If anything is wrong, the command prints every problem, leaves the lists as they were and exits with an error.
 - Never edit `records/lists/`; the command overwrites it. Edit the record.
-- Read the questions first. The agent's answers are at the end of each record, and the lists leave them out.
+- Every entry says whether it helps the platform, the strategy search or both. If it helps neither, leave it out.
+- A lesson has two sides: a question for the reader, and a rule or test for the project. Either may be "Nothing needed."
+- Start with `records/lists/lessons.md`: it has only the questions. The answers and the project's side are at the end of
+  each record, and `lessons-project.md` collects the project's side.
 - Write your own answers in `my-answers/` (create it if it is missing). Git ignores that folder, so they stay on your
   computer.
 
-## Next study (not started)
-Test "H4 + dispersion rule" on data that can support it: official opening-auction prices, delisted companies included.
-If it survives, open the holdout once with `data.open_holdout(kind, reason)`, which records every look.
+## Next studies (not started)
+Two ideas are next: fade only the moves that had no news (#29), and drift after earnings news (#32). Both need the time each
+company filing became public. H4 with the dispersion rule waits for official opening-auction prices with delisted
+companies included.
+
+An idea that passes dev and val is first rebuilt by a second builder from its written rule. Then the user decides whether to
+open the holdout with `data.open_holdout(kind, reason)`, which records every look.
