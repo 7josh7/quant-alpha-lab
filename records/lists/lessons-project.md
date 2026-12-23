@@ -118,7 +118,8 @@ Every idea must name who loses and why they will go on losing. Use it as the fir
 
 ### Two Googles before 2014
 
-Drop GOOG before 3 April 2014, the first day class C traded. A ticket covers it.
+Drop GOOG before 3 April 2014, the first day class C traded. Done on 2026-12-23. No verdict changed.
+Records written before that day quote lab numbers that can differ from the current files in `results/` by a few hundredths.
 
 - Source: HOAIT ch. 1, Security Identifiers ([record](../hoait-01.md))
 - Helps with: platform
@@ -184,6 +185,135 @@ smoothed labels move when later days are removed. So run it on every model, not 
 "tested out of sample" counts only when every test day comes after every training day.
 
 - Source: HOAIT ch. 5, Support Vector Machines Regression with Wavelet Forecasting ([record](../hoait-05.md))
+- Helps with: both
+
+### 61% from random numbers
+
+Every accuracy is printed next to its base rate, and every model is also trained on random inputs.
+
+- Source: HOAIT ch. 6, examples 1-5, Example 2 ([record](../hoait-06-ex01-05.md))
+- Helps with: both
+
+### Better than a coin, worse than a constant
+
+No accuracy without the base rate of the same days.
+
+- Source: HOAIT ch. 6, examples 1-5, Example 3 ([record](../hoait-06-ex01-05.md))
+- Helps with: both
+
+### The regime switch against doing nothing
+
+A timing rule must beat a fixed mix of what it switches between.
+
+- Source: HOAIT ch. 6, examples 1-5, Example 4 ([record](../hoait-06-ex01-05.md))
+- Helps with: both
+
+### Do stops help?
+
+A stop is a trading rule like any other. Test it on many stocks, with fills at the open after a gap.
+
+- Source: HOAIT ch. 6, examples 6-10, Example 8 ([record](../hoait-06-ex06-10.md))
+- Helps with: both
+
+### Thirty pairs out of 1,395
+
+A search reports how many finds chance would give, and finds count only on later data.
+
+- Source: HOAIT ch. 6, examples 6-10, Example 9 ([record](../hoait-06-ex06-10.md))
+- Helps with: both
+
+### Every setting made money
+
+A strategy that only buys is always shown minus an equal mix of the stocks it chose from.
+
+- Source: HOAIT ch. 6, examples 11-15, Example 13; the same remark is made for Examples 11 and 15 ([record](../hoait-06-ex11-15.md))
+- Helps with: both
+
+### Saving 65 cents, risking 50 dollars
+
+Measure trading cost from the moment of the decision, so waiting is never free.
+
+- Source: HOAIT ch. 6, examples 11-15, Example 12 ([record](../hoait-06-ex11-15.md))
+- Helps with: both
+
+### The answer inside the question
+
+An answer starts at the first price we could trade after the inputs are known. Assert it in code.
+
+- Source: HOAIT ch. 6, examples 11-15, Example 15, published code ([record](../hoait-06-ex11-15.md))
+- Helps with: platform
+
+### Bad news gets worse, so buy?
+
+Use plain differences for anything that can be negative, and give each signal a test with a known
+right answer.
+
+- Source: HOAIT ch. 6, examples 16-19, Example 16, published code ([record](../hoait-06-ex16-19.md))
+- Helps with: platform
+
+### 99.9% accurate at what?
+
+Two separate questions for each pattern. Can we find it, and does the price do anything afterwards?
+Only the second one pays.
+
+- Source: HOAIT ch. 6, examples 16-19, Example 17 ([record](../hoait-06-ex16-19.md))
+- Helps with: both
+
+### A delta that hardly moves
+
+Every formula gets tests at its extremes, where the answer is known without the formula.
+
+- Source: HOAIT ch. 7, Generating Training Data Using Black-Scholes; published code ([record](../hoait-07.md))
+- Helps with: platform
+
+### A cost that pays you back
+
+Our costs use the absolute change. A test should show that buying and then selling costs money twice.
+
+- Source: HOAIT ch. 7, Refinement with Real Data; published code ([record](../hoait-07.md))
+- Helps with: platform
+
+### Tested on its own homework
+
+A hedge is judged by how little the total moves, up or down, on dates it has never seen.
+
+- Source: HOAIT ch. 7, Results; published code ([record](../hoait-07.md))
+- Helps with: both
+
+### From 0.88 to 1.29
+
+Next to every filter, show a filter that skips the same share of days at random.
+
+- Source: HOAIT ch. 8, Applying Corrective AI to Daily Seasonal Forex Trading ([record](../hoait-08.md))
+- Helps with: both
+
+### 3.5% a year before costs
+
+Divide the yearly profit by the number of trades first. It is the fastest test there is.
+
+- Source: HOAIT ch. 8, Applying Corrective AI to Daily Seasonal Forex Trading ([record](../hoait-08.md))
+- Helps with: both
+
+### Five tables and one winner
+
+The equal mix is always in the table.
+
+- Source: HOAIT ch. 8, Comparison with Conventional Optimization Methods; Model Tactical Asset Allocation Portfolio ([record](../hoait-08.md))
+- Helps with: both
+
+### A quarter became a year
+
+A number from a model counts only with the sentence it came from, and a check that the sentence says
+it.
+
+- Source: HOAIT ch. 9, Example 1 and Summarization ([record](../hoait-09.md))
+- Helps with: both
+
+### It agrees with whoever you say you are
+
+Ask for the strongest case against an idea. I do that for every idea here before I accept it.
+
+- Source: HOAIT ch. 9, Summarization, Prompt 2 ([record](../hoait-09.md))
 - Helps with: both
 
 ## Proposed, not reviewed yet

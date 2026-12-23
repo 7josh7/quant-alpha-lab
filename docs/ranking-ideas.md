@@ -13,6 +13,11 @@ An idea that fails one is not ranked. Say which one it failed.
    twice (QT ch. 7, "One trade a year").
 4. **Is there room for costs?** The usual price move over the holding period is at least ten times the cost of a round trip.
 
+## What never counts as evidence
+
+A result printed in HOAIT. Its tests mostly run from 2019 to 2024, with settings chosen on those years, and our sealed
+period starts in 2021. An idea from that book is ranked on its cause alone. (Added on 2026-12-23, before any idea was ranked.)
+
 ## Then, points
 
 | Question | 0 | 1 | 2 | Weight |

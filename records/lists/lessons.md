@@ -50,7 +50,7 @@ will the best one show?
 ### Old profits
 
 The chapter gives three reasons why the early years of a backtest look too good. H4 (fading opening gaps) has a Sharpe of
-2.07 in 2001-2015 and 0.12 in 2016-2020, after costs. Which of the three could explain it, and what would you look at to
+2.09 in 2001-2015 and 0.12 in 2016-2020, after costs. Which of the three could explain it, and what would you look at to
 find out?
 
 - Source: QT ch. 2, How Did the Performance Change over the Years ([record](../qt-02.md))
@@ -263,6 +263,156 @@ The example learns a wave and scores an R squared of 0.92. I kept the model and 
 wave instead of on points picked at random. What happens to the score, and what does "forecasting" mean in the book's version?
 
 - Source: HOAIT ch. 5, Support Vector Machines Regression with Wavelet Forecasting ([record](../hoait-05.md))
+- Helps with: both
+
+### 61% from random numbers
+
+The inputs are random numbers, made by the program itself. The model still predicts next week's direction of SPY
+correctly 61% of the time, on data it has not seen. What did it learn?
+
+- Source: HOAIT ch. 6, examples 1-5, Example 2 ([record](../hoait-06-ex01-05.md))
+- Helps with: both
+
+### Better than a coin, worse than a constant
+
+The model says each day whether momentum or reversal will win, and is right 52.8% of the time. The book calls that
+slightly better than guessing. Over the full history, reversal won on 14,764 of 25,588 days. What is the right thing
+to compare with?
+
+- Source: HOAIT ch. 6, examples 1-5, Example 3 ([record](../hoait-06-ex01-05.md))
+- Helps with: both
+
+### The regime switch against doing nothing
+
+The program holds stocks in calm markets and long bonds in wild ones. I ran it on our funds from June 2011 to 2015,
+once a week. Before looking at the answer, write down what you would compare it with. Which rival would worry you
+most?
+
+- Source: HOAIT ch. 6, examples 1-5, Example 4 ([record](../hoait-06-ex01-05.md))
+- Helps with: both
+
+### Do stops help?
+
+The book buys Coca-Cola each week with a stop-loss. 17 of 20 stop distances beat holding without one. I ran the same
+rule on 406 stocks from 2000 to 2015 with a stop 5% below. For what share of them do you think the stop raised the
+Sharpe?
+
+- Source: HOAIT ch. 6, examples 6-10, Example 8 ([record](../hoait-06-ex06-10.md))
+- Helps with: both
+
+### Thirty pairs out of 1,395
+
+The search tests 1,395 pairs of stocks, each in both directions, and keeps the better result if its p-value is below
+1%. 42 pass this step, and 30 pass the rest. How many of the 42 would you expect if no pair were real?
+
+- Source: HOAIT ch. 6, examples 6-10, Example 9 ([record](../hoait-06-ex06-10.md))
+- Helps with: both
+
+### Every setting made money
+
+The notes for this strategy say that all combinations of settings were profitable. It buys, once a month, the stocks
+that fell furthest below what the common moves explain. It is called statistical arbitrage. What does it never do, and
+why does that matter?
+
+- Source: HOAIT ch. 6, examples 11-15, Example 13; the same remark is made for Examples 11 and 15 ([record](../hoait-06-ex11-15.md))
+- Helps with: both
+
+### Saving 65 cents, risking 50 dollars
+
+A model waits to sell 10 bitcoin until it expects a lower cost, and saves $6,888 on 366 trades. That is about $19 a
+trade, on roughly $290,000. The notes say most delayed orders filled within 90 minutes. What is missing from that sum?
+
+- Source: HOAIT ch. 6, examples 11-15, Example 12 ([record](../hoait-06-ex11-15.md))
+- Helps with: both
+
+### The answer inside the question
+
+The input is a stock's move from open to close on days up to today. The answer is its return over the next month.
+While the program runs, it measures that month from today's open. What is wrong, and would our cut-off test find it?
+
+- Source: HOAIT ch. 6, examples 11-15, Example 15, published code ([record](../hoait-06-ex11-15.md))
+- Helps with: platform
+
+### Bad news gets worse, so buy?
+
+The program trades on the change in a sentiment score from -10 to 10. It measures the change as (new - old) / old,
+buys when that is not negative, and sells short when the score and the change are both negative. The score goes from
+-2 to -4. What does it do?
+
+- Source: HOAIT ch. 6, examples 16-19, Example 16, published code ([record](../hoait-06-ex16-19.md))
+- Helps with: platform
+
+### 99.9% accurate at what?
+
+A network is trained on 100,000 drawn "head and shoulders" patterns and 100,000 random walks. It tells them apart
+99.9% of the time on unseen examples, then trades one currency pair. What has the 99.9% shown about making money?
+
+- Source: HOAIT ch. 6, examples 16-19, Example 17 ([record](../hoait-06-ex16-19.md))
+- Helps with: both
+
+### A delta that hardly moves
+
+A call has 60 trading days left. With the share 20% below the strike the program says delta is 0.42, and 20% above it
+says 0.58. What should the two numbers be close to, and how would you notice without knowing the formula?
+
+- Source: HOAIT ch. 7, Generating Training Data Using Black-Scholes; published code ([record](../hoait-07.md))
+- Helps with: platform
+
+### A cost that pays you back
+
+The program charges 1% of the change in the number of shares: 1% times (new - old). You hold 0.6 of a share and go
+down to 0.5. What does it charge?
+
+- Source: HOAIT ch. 7, Refinement with Real Data; published code ([record](../hoait-07.md))
+- Helps with: platform
+
+### Tested on its own homework
+
+The network is tuned on Apple prices up to 17 February 2024. The test compares it with three other hedges, on one
+option, from 19 December 2023 to 17 February 2024. The book says it beats them all. What is that worth?
+
+- Source: HOAIT ch. 7, Results; published code ([record](../hoait-07.md))
+- Helps with: both
+
+### From 0.88 to 1.29
+
+Corrective AI lifts a currency strategy's Sharpe from 0.88 to 1.29, over fifteen and a half months of new data.
+Suppose the filter knew nothing and skipped days by coin toss. How often would it do at least that well?
+
+- Source: HOAIT ch. 8, Applying Corrective AI to Daily Seasonal Forex Trading ([record](../hoait-08.md))
+- Helps with: both
+
+### 3.5% a year before costs
+
+The strategy sells the euro in the morning and buys it in the afternoon, every day. It earns 3.5% a year before costs,
+which the book leaves out on purpose. How many times does it trade in a year, and how much may one trade cost?
+
+- Source: HOAIT ch. 8, Applying Corrective AI to Daily Seasonal Forex Trading ([record](../hoait-08.md))
+- Helps with: both
+
+### Five tables and one winner
+
+CPO comes first in four tables. In the fifth, five funds from 2019 to 2022, an equal mix gets 0.62 and CPO 0.42. The
+book answers that nobody would have chosen the equal mix, because it did badly before. Do you accept that?
+
+- Source: HOAIT ch. 8, Comparison with Conventional Optimization Methods; Model Tactical Asset Allocation Portfolio ([record](../hoait-08.md))
+- Helps with: both
+
+### A quarter became a year
+
+The report says Marriott expects revenue per room to grow 4% to 5% in the first quarter of 2024. Asked about the whole
+year, the model says 3% to 5% in one answer and 4% to 5% in the next two. The book calls the last answer the best one.
+What does it praise, and what did it not check?
+
+- Source: HOAIT ch. 9, Example 1 and Summarization ([record](../hoait-09.md))
+- Helps with: both
+
+### It agrees with whoever you say you are
+
+The second prompt tells the model to be a hedge fund manager and to stress superior results and good prospects. The
+answer lists no risks, although the report has a section on them. Why is that a poor way to do research?
+
+- Source: HOAIT ch. 9, Summarization, Prompt 2 ([record](../hoait-09.md))
 - Helps with: both
 
 ## Proposed, not reviewed yet

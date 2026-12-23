@@ -70,4 +70,5 @@ ranking strategy buys or sells the same company twice, and each count of 300 sto
 Exercise: the returns match on 2,416 of 2,861 days. The match ends in 2014. No other pair in the file does this. The effect
 is small, about one position in 300, but it is an error we can remove.
 
-For the project: drop GOOG before 3 April 2014, the first day class C traded. A ticket covers it.
+For the project: drop GOOG before 3 April 2014, the first day class C traded. Done on 2026-12-23. No verdict changed.
+Records written before that day quote lab numbers that can differ from the current files in `results/` by a few hundredths.

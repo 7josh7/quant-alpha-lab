@@ -55,10 +55,11 @@ would compare stocks from different months.
 - Source: ch. 5, FinBERT, published code
 - Helps with: strategy
 - Status: accepted
-- Proposed check: load the model as published and list its labels
+- Proposed check: read the label list in the model's own settings file (done on 2026-12-23)
 
-As far as I know, the published FinBERT has three labels: positive, negative and neutral. The program asks for two and names them negative
-and positive. I did not run it. I suspect it either stops or guesses with untrained weights. Example 19 depends on this.
+The published FinBERT has three labels, in this order: positive, negative, neutral. The program asks for two and names them
+negative and positive. So the names are wrong, and the last layer does not fit the saved weights. I did not run it. Example 19
+in chapter 6 has a related mistake.
 
 ## Exercise
 

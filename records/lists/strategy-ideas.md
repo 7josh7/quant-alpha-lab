@@ -45,6 +45,33 @@ be measured by the price move on the day itself, so no analyst forecasts are nee
 - Costs: 5 bp each way for large stocks, clearly more for smaller ones
 - Likely biases: public since the late 1960s; H6, a rough version without earnings dates, failed on large stocks; survivors only
 
+### Equal risk in every asset class
+
+A low weight on calm assets leads to a better return for their risk because many investors cannot borrow, so they buy
+risky assets to reach their target. Holding each fund in proportion to one divided by its volatility collects that.
+The cause is my addition. It is the same one as in "Own the calm stocks, short the wild ones", tested on asset
+classes.
+
+- Source: HOAIT ch. 6, examples 11-15, Example 11; also QT ch. 6 and 7 on leverage ([record](../hoait-06-ex11-15.md))
+- Helps with: strategy
+- Market: funds for stocks, bonds, property, gold and commodities
+- Data needs: daily fund prices, which we have from 2007
+- Costs: 3 bp each way with little trading; borrowing costs matter if the calm funds are leveraged
+- Likely biases: bonds did very well from 2007 to 2020 as interest rates fell; we chose the funds; few separate bets
+
+### Buy what fell for no shared reason
+
+A stock falling while its peers do not leads to a partial recovery because a hurried seller pushed it down. Taking out
+the common moves first should leave more of that than a plain past return. Both sides must be traded. The first look
+on dev is below.
+
+- Source: HOAIT ch. 6, examples 11-15, Example 13 ([record](../hoait-06-ex11-15.md))
+- Helps with: strategy
+- Market: the 100 most traded US stocks
+- Data needs: the lab's daily prices
+- Costs: 5 bp each way, about one full change of holdings a month
+- Likely biases: buying losers among survivors flatters it; close cousin of H3, which failed; 9 settings already tried on dev
+
 ## Proposed, not reviewed yet
 
 Nothing yet.

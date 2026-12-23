@@ -245,12 +245,115 @@ would compare stocks from different months.
 
 ### FinBERT with two labels
 
-As far as I know, the published FinBERT has three labels: positive, negative and neutral. The program asks for two and names them negative
-and positive. I did not run it. I suspect it either stops or guesses with untrained weights. Example 19 depends on this.
+The published FinBERT has three labels, in this order: positive, negative, neutral. The program asks for two and names them
+negative and positive. So the names are wrong, and the last layer does not fit the saved weights. I did not run it. Example 19
+in chapter 6 has a related mistake.
 
 - Source: HOAIT ch. 5, FinBERT, published code ([record](../hoait-05.md))
 - Helps with: strategy
-- Proposed check: load the model as published and list its labels
+- Proposed check: read the label list in the model's own settings file (done on 2026-12-23)
+
+### The wavelet model forecasts currencies
+
+I ran the published forecaster on 150 random series. Its typical error was 2.8 times that of saying "no change". It
+expected a move of 1.1% on average where the real move was 0.4%, and would have traded on 73% of the days, on pure
+noise. The book itself reports that results jump from one setting to the next.
+
+- Source: HOAIT ch. 6, examples 1-5, Example 5 ([record](../hoait-06-ex01-05.md))
+- Helps with: platform
+- Proposed check: feed the forecaster random price series, then compare it with a forecast of no change
+
+### Predictions sit on the right dates
+
+The inputs end in December 2023 and the labels in February 2024. The program pastes the labels' last dates onto the
+predictions, so each one is traded about two months late. The equity curve in the book therefore does not show the
+model at all. The inputs are also scaled with averages from the whole sample, including the test.
+
+- Source: HOAIT ch. 6, examples 1-5, Example 3, published code ([record](../hoait-06-ex01-05.md))
+- Helps with: platform
+- Proposed check: compare the last date of the inputs with the last date of the labels
+
+### The ranking model learns from company figures
+
+The program sorts the inputs by date, then pairs them with the answers by position. The sort does not keep the order
+of the stocks within a day. In my rebuild with 100 stocks and 230 days, 1% of the rows kept their place, which is what
+chance gives. If their version of the tool did the same, the model was trained on shuffled answers, and its Sharpe of
+0 to 0.45 is what a random pick of large stocks earned. A drop from 0.45 to 0.09 after a small change of settings fits
+that.
+
+- Source: HOAIT ch. 6, examples 6-10, Example 10, published code ([record](../hoait-06-ex06-10.md))
+- Helps with: platform
+- Proposed check: rebuild the sorting step with a stock number in each row, and see if the order survives
+
+### The dividend model fits well
+
+Each company gets its own decision tree of unlimited depth, trained on at most a few dozen past dividends. The fit it
+plots is measured on the same data. A tree without limits can memorise nearly all of that, so a high score says
+nothing.
+
+- Source: HOAIT ch. 6, examples 6-10, Example 6, published code ([record](../hoait-06-ex06-10.md))
+- Helps with: platform
+- Proposed check: score each company's model on dividends it has not seen
+
+### Weights follow expected volatility
+
+The program divides each weight by the contract multiplier. As far as I know, the platform's order function already
+allows for that. If so, the Dow contract (multiplier 5) gets 2,000 times more weight for the same risk than natural
+gas (10,000). With rough volatilities, about 60% of the money goes to the Dow and nearly none to energy. A comment in
+the code fits this: with the intended total of 1, only a few contracts trade.
+
+- Source: HOAIT ch. 6, examples 11-15, Example 11, published code ([record](../hoait-06-ex11-15.md))
+- Helps with: platform
+- Proposed check: print the final weights and compare them with one divided by volatility
+
+### FinBERT buys on good news
+
+The model's own file lists its labels as positive, negative, neutral. The program reads them as negative, neutral,
+positive. So it buys when "neutral" scores higher than "positive". The result says nothing about news. The second
+version, which is fine-tuned, uses its own order throughout but starts from a model that has another, and it is judged
+on the articles it was just trained on.
+
+- Source: HOAIT ch. 6, examples 16-19, Example 19, published code ([record](../hoait-06-ex16-19.md))
+- Helps with: strategy
+- Proposed check: compare the order of labels in the program with the model's own settings file
+
+### Chronos can choose a portfolio
+
+The notes warn that the model may have been trained on the years it is tested on. The program then picks the weights
+with the best Sharpe on the forecast path. A middle forecast is very smooth, so its Sharpe is far too high and small
+differences decide everything. The fine-tuned version takes three training steps, which changes almost nothing.
+
+- Source: HOAIT ch. 6, examples 16-19, Example 18 ([record](../hoait-06-ex16-19.md))
+- Helps with: strategy
+- Proposed check: compare it with an equal mix of the same five stocks, on dates after the model was released
+
+### Corrective AI improves a strategy
+
+It did not pass in our lab. On val it took H4 from 0.12 to 0.80, but the range of the gain runs from -0.19 to 1.59,
+and the simple rule "trade only when stocks move very differently from each other" got 0.83. Its features are far
+fewer than the authors'. So this says our version does not work well enough, not that theirs cannot.
+
+- Source: HOAIT ch. 8, What Is Corrective AI and Conditional Parameter Optimization ([record](../hoait-08.md))
+- Helps with: strategy
+- Proposed check: done as study 2 on H3 and H4, with five models trained on shuffled answers beside it
+
+### Choosing settings each day beats fixed settings
+
+The gold strategy goes from a Sharpe of 1.95 to 2.33 over three years. Trades last minutes and no costs are mentioned.
+The features table has 400 rows for each day, which are one day's market seen 400 times. So the model has far fewer
+separate examples than it seems.
+
+- Source: HOAIT ch. 8, Performance Comparisons (the same example as QT ch. 7) ([record](../hoait-08.md))
+- Helps with: strategy
+- Proposed check: on one of our ideas, compare it with a fixed setting, and with a random choice each day
+
+### Asking for steps gives better analysis
+
+The chapter judges answers by how complete and well argued they sound. It never counts errors.
+
+- Source: HOAIT ch. 9, Prompt Engineering in Practice ([record](../hoait-09.md))
+- Helps with: platform
+- Proposed check: ask for 50 figures from filings whose values are known, with and without steps, and count the errors
 
 ## Proposed, not reviewed yet
 

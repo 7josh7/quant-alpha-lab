@@ -75,7 +75,7 @@ removed, and which could be replaced by something with a reason?
 
 ### Every neighbour agrees
 
-It catches a lucky setting. On dev all four H4 settings did well, from 0.98 to 2.82 after costs, so 2.07 was no fluke of one number.
+It catches a lucky setting. On dev all four H4 settings did well, from 0.96 to 2.85 after costs, so 2.09 was no fluke of one number.
 On val they gave 0.12, -0.16, -0.45 and -0.39. The settings all rest on the same cause, so when the cause weakens they
 fail together. The test cannot see a changed market, wrong data or a cost that is too low.
 

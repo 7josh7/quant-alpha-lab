@@ -65,6 +65,49 @@ their program, prices and cost model share nothing with ours.
 - Settled by: the user opening a free account, and one small test that shows a known failed company in the data
 - Revisit: when an idea with few trades passes dev and val here
 
+### Do the book's results spoil our holdout?
+
+Most tests in this chapter run from 2019 to 2024, and the settings were picked on those years. Our sealed period
+starts in 2021. An idea chosen because it did well in the book has already seen it. So a result in this book is never
+a reason to pick an idea.
+
+- Source: HOAIT ch. 6, examples 1-5, results of most examples ([record](../hoait-06-ex01-05.md))
+- Helps with: platform
+- Settled by: a line in the ranking rules (added on 2026-12-23)
+- Revisit: when an idea from chapters 6 to 8 is put forward
+
+### Does a volatility forecast need a model?
+
+On our 11 funds in dev I compared forecasts of the next six days' volatility. The average of the last 6, 21 and 63
+days had the smallest error (0.357 in logs), then 21 days (0.374), then 63 days (0.383). A fitted model on the 63-day
+figure, close to the book's, was the worst (0.448). It uses fewer inputs than the book's, so this is not a full test
+of it.
+
+- Source: HOAIT ch. 6, examples 11-15, Example 11 ([record](../hoait-06-ex11-15.md))
+- Helps with: platform
+- Settled by: the check below; use simple averages until something beats them
+- Revisit: when position sizing is added
+
+### Should ideas be combined, and how?
+
+Start from an equal mix, then one divided by volatility. A model must beat both.
+
+- Source: HOAIT ch. 8, Conditional Portfolio Optimization ([record](../hoait-08.md))
+- Helps with: platform
+- Settled by: having two ideas that pass; until then there is nothing to combine
+- Revisit: when a second idea passes dev and val
+
+### Use a language model to read filings?
+
+The setup in the book costs about $7,300 a month if left running. We would not need it: earnings dates and figures
+exist as tables. A model may also know what happened after the filing, which spoils any backtest before its training
+date.
+
+- Source: HOAIT ch. 9, Question Answering Using a Retrieval Augmented Application ([record](../hoait-09.md))
+- Helps with: strategy
+- Settled by: whether an idea needs text that no table offers
+- Revisit: when the earnings news idea is tested
+
 ## Proposed, not reviewed yet
 
 Nothing yet.
