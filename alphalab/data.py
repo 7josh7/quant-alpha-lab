@@ -20,6 +20,7 @@ PERIODS = {                                   # fixed before any backtest was ru
     "holdout": ("2021-01-01", "2025-12-31"),  # look once, ever (see open_holdout)
 }
 FIELDS = ("open", "high", "low", "close", "volume")
+FIRST_TRADING_DAY = {"GOOG": "2014-04-03"}  # Earlier bars duplicate GOOGL.
 
 
 @dataclasses.dataclass
@@ -76,11 +77,14 @@ def _load(kind) -> Panel:
 
 
 def _clean(p: Panel) -> Panel:
-    """Blank out bars that cannot be right: non-positive prices, or an open outside the day's range."""
+    """Blank out invalid bars and any history before a share class traded."""
     bad = ~((p.open > 0) & (p.close > 0) & (p.low > 0))
     tol = 1e-4
     bad |= (p.open > p.high * (1 + tol)) | (p.open < p.low * (1 - tol))
     bad |= (p.close > p.high * (1 + tol)) | (p.close < p.low * (1 - tol))
+    for ticker, first in FIRST_TRADING_DAY.items():
+        if ticker in p.names:
+            bad[p.dates < first, p.names.index(ticker)] = True
     for f in FIELDS:
         getattr(p, f)[bad] = np.nan
     return p

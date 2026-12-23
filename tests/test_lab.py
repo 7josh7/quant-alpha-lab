@@ -210,6 +210,33 @@ class Stats(unittest.TestCase):
         self.assertAlmostEqual(stats.prob_sharpe(x), .95, delta=.01)
 
 
+class StockData(unittest.TestCase):
+    def test_only_goog_is_blank_before_its_first_trading_day(self):
+        p = fake(3, 2)
+        p.names = ["GOOG", "GOOGL"]
+        p.dates = pd.bdate_range("2014-04-02", periods=3)
+        expected = {f: getattr(p, f).copy() for f in data.FIELDS}
+        cleaned = data._clean(p)
+        for f, bars in expected.items():
+            bars[0, 0] = np.nan
+            np.testing.assert_array_equal(getattr(cleaned, f), bars, err_msg=f)
+
+    @unittest.skipUnless((data.CACHE / "stocks.npz").exists(), "build the data first")
+    def test_no_duplicate_stock_returns(self):
+        p = data.load("stocks")
+        returns = bt.close_returns(p).T
+        valid = np.isfinite(returns) & (returns != 0)
+        for i, r in enumerate(returns):
+            for j in range(i):
+                shared = valid[i] & valid[j]
+                days = np.count_nonzero(shared)
+                if days < 250:
+                    continue
+                # Allow for rounding in the cached float32 prices.
+                same = np.abs(r[shared] - returns[j, shared]) <= 1e-6
+                self.assertLessEqual(same.mean(), .30, f"{p.names[i]} and {p.names[j]} over {days} days")
+
+
 class Holdout(unittest.TestCase):
     def test_locked(self):
         with self.assertRaises(PermissionError): data.load("etfs", "holdout")
