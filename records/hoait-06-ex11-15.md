@@ -74,9 +74,7 @@ classes.
 - Costs: 5 bp each way, about one full change of holdings a month
 - Likely biases: buying losers among survivors flatters it; close cousin of H3, which failed; 9 settings already tried on dev
 
-A stock falling while its peers do not leads to a partial recovery because a hurried seller pushed it down. Taking out
-the common moves first should leave more of that than a plain past return. Both sides must be traded. The first look
-on dev is below.
+A stock falling while its peers do not leads to a partial recovery because a hurried seller pushed it down. Taking out the common moves first should leave more of that than a plain past return. The first look on dev is with the answers.
 
 ### Decide later: Does a volatility forecast need a model?
 - Source: ch. 6, Example 11

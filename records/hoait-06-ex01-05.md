@@ -22,7 +22,7 @@ by always giving the most common answer.
 The inputs are random numbers, made by the program itself. The model still predicts next week's direction of SPY
 correctly 61% of the time, on data it has not seen. What did it learn?
 
-### Lesson: Better than a coin, worse than a constant
+### Lesson: Better than a coin
 - Source: ch. 6, Example 3
 - Helps with: both
 - Status: accepted
@@ -82,7 +82,7 @@ a reason to pick an idea.
 
 A rise in volatility leads to lower stock returns because worried investors sell.
 
-Rejected: it lost to a fixed mix in my test, and the lookback changed the result more than the idea did.
+Rejected: it failed the comparison in the lesson "The regime switch against doing nothing".
 
 ## Exercise
 
@@ -98,13 +98,14 @@ to 61.0%, differ only by luck.
 
 For the project: every accuracy is printed next to its base rate, and every model is also trained on random inputs.
 
-### Better than a coin, worse than a constant
+### Better than a coin
 
-With the base rate. Always answering "reversal" was right 57.7% of the time over the full history. I could not work it
-out for the test years alone, which our rules keep sealed. The book compares with the share of days SPY rose, 54.4%,
+With the base rate of the same days. Over the full history, always answering "reversal" was right 57.7% of the time. For the test years alone I do not know it, because our rules keep part of them sealed. So 52.8% may or may not beat a constant answer, and the book never says. The book compares with the share of days SPY rose, 54.4%,
 which is a different question.
 
 For the project: no accuracy without the base rate of the same days.
+
+Exercise: for the model in Example 2, the base rate of "up" on IVV in dev was 59.3%, and the model reached 59.1%. For the trend model in Example 1, tried on the same fund, it was 54.1% against 50.9%.
 
 ### The regime switch against doing nothing
 

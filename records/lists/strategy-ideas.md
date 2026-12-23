@@ -63,9 +63,7 @@ classes.
 
 ### Buy what fell for no shared reason
 
-A stock falling while its peers do not leads to a partial recovery because a hurried seller pushed it down. Taking out
-the common moves first should leave more of that than a plain past return. Both sides must be traded. The first look
-on dev is below.
+A stock falling while its peers do not leads to a partial recovery because a hurried seller pushed it down. Taking out the common moves first should leave more of that than a plain past return. The first look on dev is with the answers.
 
 - Source: HOAIT ch. 6, examples 11-15, Example 13 ([record](../hoait-06-ex11-15.md))
 - Helps with: strategy

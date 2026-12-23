@@ -180,6 +180,10 @@ Copy the layout from `records/sample/sample.md`, an invented record that shows e
 - Write your own answers in `my-answers/` (create it if it is missing). Git ignores that folder, so they stay on your
   computer.
 
-## Next study (not started)
-Test "H4 + dispersion rule" on data that can support it: official opening-auction prices, delisted companies included.
-If it survives, open the holdout once with `data.open_holdout(kind, reason)`, which records every look.
+## Next studies (not started)
+Two ideas are next: fade only the moves that had no news (#29), and drift after earnings news (#32). Both need the time each
+company filing became public. H4 with the dispersion rule waits for official opening-auction prices with delisted
+companies included.
+
+An idea that passes dev and val is first rebuilt by a second builder from its written rule. Then the user decides whether to
+open the holdout with `data.open_holdout(kind, reason)`, which records every look.

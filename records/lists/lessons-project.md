@@ -194,9 +194,11 @@ Every accuracy is printed next to its base rate, and every model is also trained
 - Source: HOAIT ch. 6, examples 1-5, Example 2 ([record](../hoait-06-ex01-05.md))
 - Helps with: both
 
-### Better than a coin, worse than a constant
+### Better than a coin
 
 No accuracy without the base rate of the same days.
+
+Exercise: for the model in Example 2, the base rate of "up" on IVV in dev was 59.3%, and the model reached 59.1%. For the trend model in Example 1, tried on the same fund, it was 54.1% against 50.9%.
 
 - Source: HOAIT ch. 6, examples 1-5, Example 3 ([record](../hoait-06-ex01-05.md))
 - Helps with: both
@@ -245,8 +247,9 @@ An answer starts at the first price we could trade after the inputs are known. A
 
 ### Bad news gets worse, so buy?
 
-Use plain differences for anything that can be negative, and give each signal a test with a known
-right answer.
+Use plain differences for anything that can be negative, and give each signal a test with a known right answer.
+
+Exercise: with the book's formula, 2 to 4 gives +1 and 4 to 2 gives -0.5, both right. From -4 to -2 it gives -0.5 and from -2 to -4 it gives +1, both wrong. The plain difference gets all four right.
 
 - Source: HOAIT ch. 6, examples 16-19, Example 16, published code ([record](../hoait-06-ex16-19.md))
 - Helps with: platform

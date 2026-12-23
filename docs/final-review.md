@@ -5,7 +5,11 @@ Ideas are ranked by the rules in [ranking-ideas.md](ranking-ideas.md), which wer
 
 ## Where we stand
 
-No idea has passed. Seven have been tested, and the data from 2021 on is still unopened.
+No idea has passed. Seven have been registered and tested, with 28 settings. The data from 2021 on is still unopened.
+
+Two more were tried on dev while reading, without being registered first, which breaks our own rule: "Buy what fell for no shared
+reason" with 9 settings, and "Stocks when calm, bonds when wild" with 5. Neither was run on val. If either is ever
+registered, those tries count towards its luck hurdle.
 
 ## The ranking
 
@@ -18,11 +22,23 @@ Points are 0 to 2 per question. The first three count double, so the most possib
 | Drift after earnings news ([record](../records/qt-07.md)) | 1 | 1 | 1 | 1 | 2 | **9** | Needs filing times |
 | Buy what fell for no shared reason ([record](../records/hoait-06-ex11-15.md)) | 2 | 0 | 1 | 0 | 1 | **7** | Not in the first three |
 
+**Picked, in this order:**
+
+1. **Own the calm stocks, short the wild ones.** Many investors cannot borrow, which is a lasting reason and one that others have
+   documented. Missing failed companies works against it, so a pass would have meant something. No version of it had been seen on
+   val, and it needs only two settings.
+2. **Fade only the moves that had no news.** Someone in a hurry pays for the rebound, which is a strong reason. But our file
+   flatters buying losers, and it repairs H3, whose val result we have seen.
+3. **Drift after earnings news.** The reason is weaker, since nobody is forced to trade slowly. Our file could push it either way.
+   H6 was a rough version of it and failed.
+
+The fourth, buying what fell for no shared reason, has the same cause as the second, but it is closer to H3 and has three settings.
+
 Left out before the points:
 
 - **Equal risk in every asset class** ([record](../records/hoait-06-ex11-15.md)) fails question 3. Eleven funds held almost all
   the time are far fewer than 200 separate bets. It stays useful as something other fund ideas must beat.
-- **H4 with the dispersion rule** is not a new idea but a repair of a failed one, chosen after seeing its val result. Dev and
+- **H4 with the dispersion rule** fails question 2. It is a repair of a failed idea, chosen after seeing its val result. Dev and
   val can no longer judge it. It also needs real opening prices, which we do not have.
 
 ## What study 3 found

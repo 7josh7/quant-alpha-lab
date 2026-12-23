@@ -66,13 +66,13 @@ error.
 - Status: rejected
 - Market: euro against dollar
 - Data needs: hourly currency prices, which we do not have
-- Costs: four half-spreads a day, which matter more than anything else here
+- Costs: see the lesson "3.5% a year before costs"
 - Likely biases: found in 2012 and tested by people who sell the filter
 
 Companies buying foreign money during their own office hours leads to their currency falling then because dealers need
 to be paid for taking the other side.
 
-Rejected: the cause is one of the best in the book, but at half a basis point a trade the profit is gone.
+Rejected: the cause is one of the best in the book, but we have no hourly prices, and it does not survive the lesson "3.5% a year before costs".
 
 ### Decide later: Should ideas be combined, and how?
 - Source: ch. 8, Conditional Portfolio Optimization

@@ -32,6 +32,7 @@ The highest totals are tested first, three at most. Ties go to the one with fewe
 
 ## Before testing, and before the holdout
 
-- Each chosen idea is written into `alphalab/registry.py`, with its settings and gates, before any code runs on data.
+- Each chosen idea is written into `alphalab/registry.py`, with its settings and gates, before any code runs on data. That includes
+  a quick look on dev while reading a chapter. If one happens anyway, the record says so and its tries are counted.
 - An idea that passes dev and val is rebuilt by a second builder from the written rule alone, and the daily positions are
   compared (QT ch. 6, "Have a second builder repeat the backtest"). Only then does the user decide about the holdout.

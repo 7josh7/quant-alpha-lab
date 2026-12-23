@@ -4,6 +4,9 @@ Judged by the agent on 2026-12-23, at the user's request. The user has not revie
 
 A tour of how US markets work and how QuantConnect names their parts. Most of it is background; three things matter to us.
 
+The book's introduction says the settings of its examples were chosen to show good performance. So read every result in it as a
+demonstration, not as evidence.
+
 Terms used below. **Round lot**: the standard trading unit. **Share class**: one of several stocks issued by the same company.
 
 ## Not read

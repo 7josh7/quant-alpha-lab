@@ -79,8 +79,9 @@ It buys. The change is (-4 + 2) / -2 = +1, which counts as an improvement. When 
 result is -0.5, and the program sells short. Below zero every direction is reversed. The test also covers one stock
 for four months, so its result would mean little even without the mistake.
 
-For the project: use plain differences for anything that can be negative, and give each signal a test with a known
-right answer.
+For the project: use plain differences for anything that can be negative, and give each signal a test with a known right answer.
+
+Exercise: with the book's formula, 2 to 4 gives +1 and 4 to 2 gives -0.5, both right. From -4 to -2 it gives -0.5 and from -2 to -4 it gives +1, both wrong. The plain difference gets all four right.
 
 ### 99.9% accurate at what?
 

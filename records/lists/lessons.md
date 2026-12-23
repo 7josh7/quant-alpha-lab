@@ -273,7 +273,7 @@ correctly 61% of the time, on data it has not seen. What did it learn?
 - Source: HOAIT ch. 6, examples 1-5, Example 2 ([record](../hoait-06-ex01-05.md))
 - Helps with: both
 
-### Better than a coin, worse than a constant
+### Better than a coin
 
 The model says each day whether momentum or reversal will win, and is right 52.8% of the time. The book calls that
 slightly better than guessing. Over the full history, reversal won on 14,764 of 25,588 days. What is the right thing
