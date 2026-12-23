@@ -8,7 +8,8 @@ Generated from the chapter records by `python -m alphalab.records`: do not edit.
 
 Each day, run the backtest on the latest data and compare its orders with the ones the live program sent. Sort every
 difference into one of four causes: a bug, a price that was not available in time, trading cost, or a person stepping in.
-Anything left over is a bug you have not found. Build it when an idea reaches paper trading, not before.
+Anything left over is a bug you have not found. Decided in the QT
+review (#12): build it when an idea reaches paper trading, not before.
 
 - Source: QT ch. 5, Testing Your System by Paper Trading ([record](../qt-05.md))
 - Helps with: platform
@@ -20,6 +21,9 @@ Give someone who has not seen the code only the written rule and the raw prices.
 nothing. Compare the daily positions first, then the returns. Any difference is either a bug or a rule that was not
 written down clearly. The author calls this extremely helpful. In this book it would have caught the disagreements between
 languages in chapters 3, 6 and 7. Here, a different AI model can be the second builder.
+
+Decided in the QT review (#12): it is now a required step in `docs/ranking-ideas.md`. No separate skill until it has been
+done once.
 
 - Source: QT ch. 6, Model Risk ([record](../qt-06.md))
 - Helps with: platform

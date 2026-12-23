@@ -56,5 +56,5 @@ Done when no entry is `proposed`.
 
 ## 6. Close
 
-`python -m alphalab.records` exits 0 and the full tests pass. Commit locally. Pushing, issues and anything else public
-wait for the user's yes. Ideas are collected here and tested later, after being registered.
+`python -m alphalab.records` exits 0 and the full tests pass. Commit, push the working branch, open an issue for each accepted
+idea and close the ticket. Ideas are collected here and tested later, after being registered.

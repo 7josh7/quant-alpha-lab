@@ -55,17 +55,6 @@ A strategy can look new and still be the market or momentum in disguise. The che
 - Settled by: the user's yes to downloading the free factor file (about 1 MB)
 - Revisit: before any new idea is called a success, and above all before the one on calm stocks
 
-### Prefer ideas too small for large funds?
-
-This is the author's main argument. Small, simple strategies that sell liquidity to people in a hurry can survive,
-because a large fund cannot put enough money into them. It gives us a question for every idea: why has nobody with more money
-taken this already? H4 fits the description and still faded after 2015, so being small is no guarantee.
-
-- Source: QT ch. 8, Can Independent Traders Succeed; also ch. 2, "Fly under the Radar" ([record](../qt-08.md))
-- Helps with: strategy
-- Settled by: the written ranking rules
-- Revisit: when the ideas from both books are ranked (#25)
-
 ## Proposed, not reviewed yet
 
 Nothing yet.

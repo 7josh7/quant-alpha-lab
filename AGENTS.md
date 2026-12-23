@@ -6,8 +6,9 @@ and HOAIT, feed both.
 ## Who decides
 
 The user has delegated judgement on chapter records and is reading the books later, at their own pace. Judge entries
-yourself and keep moving; bring the user results and decisions, not review work. These stay theirs: anything public (push,
-issues), spending money, opening the 2021+ holdout, and real trades.
+yourself and keep moving; bring the user results and decisions, not review work. Commit and push to the working branch and
+keep its issues up to date as you go. These stay theirs: merging to `main`, spending money, opening accounts, opening the
+2021+ holdout, and real trades.
 
 ## Answering the user's questions
 
@@ -23,6 +24,10 @@ If the user is working through a lesson, let them try before giving its answer.
 ## Reading a chapter
 
 Use the `read-chapter` skill.
+
+## Choosing ideas
+
+Rank by `docs/ranking-ideas.md`, which also says what must happen before a test and before the holdout.
 
 ## Agent skills
 
