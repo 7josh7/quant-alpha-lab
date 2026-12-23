@@ -88,3 +88,49 @@ LATER_IDEAS = registry({
     [dict(lookback=126), dict(lookback=504), dict(universe=150), dict(universe=500)],
     "hurts", "The short side misses wild firms that failed and includes wild ones that later grew into the index.", excess=True),
 })
+
+STUDY4 = """Registered on 2026-12-23, before H8 or H9 ran on any real data, and corrected the same day after a review, still before.
+Known by then: the filing table exists and lands on the right days (stocks move 3.8% on earnings days in dev). H3, which H8
+repairs, made a net Sharpe near 0.1 in val, and H6, a rough version of H9, made -0.78.
+News is an 8-K filing. Earnings news is an 8-K with item 2.02 (item 12 before August 2004). A filing after 4 pm counts for the
+next day. Only stocks that filed an 8-K in the past 365 days are traded. Two share classes of a company count as two stocks.
+H8 claim: a move without company news was made by someone in a hurry, so it partly comes back (QT ch. 3).
+H8 rule: H3 (fade the 5-day move against the average of the 300 most traded stocks, in five overlapping slices), but a slice
+takes only stocks with no 8-K on the five days of the move. Slices already held stay on when news arrives.
+Settings tried: 5 days, and 3, 10 and 20. Each changes the move, the days without news and the number of slices together.
+H9 claim: investors take in earnings news slowly, so the first move goes on for weeks (QT ch. 7).
+H9 rule: when one of the 300 moves at least 1 usual day (standard deviation of the 60 days before) against their average on the
+day its earnings news counts, follow it for 40 days with 2% per event and hedge the net with all 300. Gross never exceeds 1, and
+that limit will usually bind, so an event often gets less than 2%. Two events in one stock add up or cancel.
+Settings tried: that one, 20 and 60 days, and 0.5 and 2 usual days.
+Both: trade at the next open, 5 bp each way, 50 bp a year to borrow. Dev is 2004-2015, since earnings are not marked before. Val
+is 2016-2020. Each passes only if ALL hold, with the default setting and after costs:
+ 1. to 4. as in GATE. The luck hurdle counts 71 tries: 45 in the log, 14 before the log existed, and 12 here (4 and 5 settings,
+    3 comparisons). Its spread comes from the dev Sharpes of Study 1, Study 3 and the idea's own settings.
+ 5. In dev and in val, its beta to the average liquid stock is between -0.2 and 0.2.
+ 6. News must be what matters: in dev and in val, its moves earn more from the next open to the end of the holding time, over the
+    average liquid stock and before costs, than moves of the other kind with the same mix of sizes. H8: quiet against news, sizes
+    0-1, 1-2 and over 2 usual 5-day moves. H9: earnings days against all other days, sizes 1-2, 2-3 and over 3 usual days.
+ 7. H8 only: in dev and in val, a higher net Sharpe than the same rule on all moves.
+Mark 4 needs a Sharpe of about 2.4 over both periods, so a pass is unlikely. If only mark 4 fails, the idea is a lead: it stays on
+the list for new data, and the holdout stays closed.
+Known weakness: a press release can come out up to four business days before its 8-K. So some quiet moves had news, and H9 can
+follow the wrong day. Both ideas refine ones whose val result we had seen, so val is weaker evidence than for a new idea."""
+STUDY4_TRIES = 71
+STUDY4_NOTES = """2026-12-23, written after the result. No rule, setting or pass mark changed.
+The first run scored mark 6 wrongly: it sold at the close one night before the backtest does, and it scored some moves of late 2015
+with prices of 2016. The second run sells at the same open as the backtest and leaves out moves still held when a period ends.
+It also gives the 90% range of the difference, which mark 6 does not use.
+Mark 6 is a sum of its own, so the log does not see its two comparisons. They are in the 12.
+A usual 5-day move is the standard deviation of the last 60 daily moves, those five included, times the root of 5, as in H3.
+Moves in mark 6 are matched only by size class, not by day or by number."""
+
+NEWS_IDEAS = registry({
+ "H8_quiet_reversal": Idea("A move without company news was made by someone in a hurry, so it partly comes back.",
+    "stocks", s.quiet_reversal, dict(lookback=5), 5, "next_open", [dict(lookback=3), dict(lookback=10), dict(lookback=20)],
+    "flatters", "Longs skip fallen stocks that never recovered, as in H3."),
+ "H9_earnings_drift": Idea("Investors take in earnings news slowly, so the first move goes on for weeks.",
+    "stocks", s.earnings_drift, dict(hold=40, min_move=1.0), 5, "next_open",
+    [dict(hold=20), dict(hold=60), dict(min_move=.5), dict(min_move=2.0)],
+    "either", "Longs ride good news in firms that later grew into the index, but shorts miss bad news in firms that failed."),
+})

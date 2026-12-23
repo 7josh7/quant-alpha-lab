@@ -34,5 +34,8 @@ The highest totals are tested first, three at most. Ties go to the one with fewe
 
 - Each chosen idea is written into `alphalab/registry.py`, with its settings and gates, before any code runs on data. That includes
   a quick look on dev while reading a chapter. If one happens anyway, the record says so and its tries are counted.
+- From study 4 on, the luck hurdle counts at least every try in `python -m alphalab.looks`, plus the 14 made before that log
+  existed. The log sees only tries that go through our backtester, so use it, and add by hand any that did not. (Added on
+  2026-12-23. It changes no idea's points.)
 - An idea that passes dev and val is rebuilt by a second builder from the written rule alone, and the daily positions are
   compared (QT ch. 6, "Have a second builder repeat the backtest"). Only then does the user decide about the holdout.

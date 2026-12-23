@@ -5,6 +5,7 @@ import numpy as np, pandas as pd
 from pandas.tseries.holiday import (AbstractHolidayCalendar, Holiday, nearest_workday, sunday_to_monday,
                                     USMartinLutherKingJr, USPresidentsDay, GoodFriday, USMemorialDay,
                                     USLaborDay, USThanksgivingDay)
+from . import filings
 from .backtest import close_returns
 
 
@@ -64,10 +65,18 @@ def reversal_1d(p, universe=300):
 
 def reversal_multi(p, lookback=5, universe=300):
     """H3. Slower reversal in volatility units, held in `lookback` overlapping slices to cut turnover."""
-    ok = liquid(p, universe); r = close_returns(p)
+    ok = liquid(p, universe)
+    return _fade(p, lookback, ok, ok)
+
+def stretch(p, lookback, ok):
+    """How far each stock moved in `lookback` days against the average of the `ok` stocks, in usual moves of that length."""
+    r = close_returns(p)
     r = r - np.nanmean(np.where(ok, r, np.nan), axis=1, keepdims=True)
-    z = _roll(r, lookback, "sum") / (_roll(r, 60, "std", 40) * np.sqrt(lookback))
-    w = _unit(np.where(ok, -np.clip(z, -3, 3), np.nan))
+    return _roll(r, lookback, "sum") / (_roll(r, 60, "std", 40) * np.sqrt(lookback))
+
+def _fade(p, lookback, ok, trade):
+    """Fade each move against the average of the `ok` stocks, but only in the `trade` ones."""
+    w = _unit(np.where(trade, -np.clip(stretch(p, lookback, ok), -3, 3), np.nan))
     return _roll(w, lookback, "mean", 1)
 
 def gap_reversal(p, threshold=1.0, universe=300):
@@ -95,11 +104,37 @@ def shock_drift(p, sigmas=3.0, hold=20, volume_mult=2.0, universe=300):
     z = r / _lag(_roll(r, 60, "std", 40))
     heavy = p.volume > volume_mult * _lag(_roll(p.volume, 60, "median", 40))
     e = np.where(ok & heavy & (np.abs(z) >= sigmas), np.sign(z), 0.0)
+    return _follow(e, ok, hold)
+
+def _follow(e, ok, hold):
+    """Hold 2% per event for `hold` days, hedge the net with all `ok` stocks, and never exceed gross 1."""
     held = _roll(e, hold, "sum", 1)
     w = held / 50.0                                   # 2% per event
     w = w - np.where(ok, w.sum(1, keepdims=True) / np.maximum(ok.sum(1, keepdims=True), 1), 0)   # hedge the net
     g = np.abs(w).sum(1, keepdims=True)
     return w / np.maximum(g, 1.0)
+
+def _events(p, table):
+    return filings.events(p, filings.load() if table is None else table)
+
+def quiet_reversal(p, lookback=5, universe=300, moves="quiet", table=None):
+    """H8. H3, but only where the company filed no news during the move. For comparison, moves="all" fades every move.
+    Stocks whose filings we cannot see are never traded."""
+    ok = liquid(p, universe); e = _events(p, table)
+    return _fade(p, lookback, ok, ok & e.visible & {"quiet": ~recent_news(e, lookback), "all": True}[moves])
+
+def recent_news(e, days):
+    return _roll(e.news.astype(float), days, "max", 1) == 1
+
+def surprise(p, universe=300):
+    """Today's move against the average liquid stock, in usual days of the 60 before it."""
+    r = close_returns(p) - average_liquid(p, universe)[:, None]
+    return r / _lag(_roll(r, 60, "std", 40))
+
+def earnings_drift(p, hold=40, min_move=1.0, universe=300, table=None):
+    """H9. When a stock moves at least `min_move` usual days on its earnings day, follow it for `hold` days."""
+    ok = liquid(p, universe); e = _events(p, table); z = surprise(p, universe)
+    return _follow(np.where(ok & e.visible & e.earnings & (np.abs(z) >= min_move), np.sign(z), 0.0), ok, hold)
 
 def average_liquid(p, n, returns=None):
     """Mean return of the n stocks that were liquid at yesterday's close."""

@@ -54,17 +54,28 @@ def prob_sharpe(r, benchmark=0.0):
     return float(st.norm.cdf((sr - b) * np.sqrt(len(r) - 1) / np.sqrt(max(v, 1e-12))))
 
 
-def luck_hurdle(trial_sharpes):
-    """Best annual Sharpe you would expect from this many tries if NONE of them had any skill."""
-    s = np.asarray(trial_sharpes); n = len(s)
+def luck_hurdle(trial_sharpes, tries=None):
+    """Best annual Sharpe you would expect from this many tries if NONE of them had any skill.
+    `tries` is their number when we do not know the Sharpe of each."""
+    s = np.asarray(trial_sharpes); n = tries or len(s)
     if n < 2: return 0.0
     g = 0.5772156649
     return float(s.std(ddof=1) * ((1 - g) * st.norm.ppf(1 - 1 / n) + g * st.norm.ppf(1 - 1 / (n * np.e))))
 
 
-def deflated_sharpe(r, trial_sharpes):
+def deflated_sharpe(r, trial_sharpes, tries=None):
     """Probability that the true Sharpe beats the luck hurdle (Bailey & Lopez de Prado). Want > 0.95."""
-    return prob_sharpe(r, luck_hurdle(trial_sharpes))
+    return prob_sharpe(r, luck_hurdle(trial_sharpes, tries))
+
+
+def gate(dev, val, near, dsr, trials, tries=None):
+    """The four marks every idea must meet (GATE in registry.py). `near` are the dev Sharpes of the neighbouring settings."""
+    return {
+        "1. dev Sharpe at least 0.5": dev >= .5,
+        "2. val Sharpe at least 0.3": val >= .3,
+        "3. at least 70% of neighbours positive in dev": np.mean([x > 0 for x in near]) >= .7,
+        f"4. deflated Sharpe at least 0.95 (it is {dsr:.2f}, hurdle {luck_hurdle(trials, tries):.2f}, "
+        f"{f'{tries} tries' if tries else f'{len(trials)} settings'})": dsr >= .95}
 
 
 def summary(res, m):

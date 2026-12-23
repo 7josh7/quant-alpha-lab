@@ -6,7 +6,7 @@ Educational research on historical data. Nothing here is a recommendation to tra
 
 ## Where it stands: no tradable alpha found yet
 
-Seven ideas and 28 settings were written down before testing (`alphalab/registry.py`). None passed.
+Nine ideas and 37 settings were written down before testing (`alphalab/registry.py`). None passed.
 [The final review](docs/final-review.md) ranks the ideas from both books and says what comes next.
 Sharpe ratios below are annual, after costs of 5 bp one-way for stocks and 3 bp for ETFs unless marked gross.
 Break-even is the one-way trading cost the idea can cover after paying to borrow shares.
@@ -32,8 +32,29 @@ can make these intervals misleading.
 | | val | 1259 | -0.46 [-1.20, 0.28] | -0.78 [-1.51, -0.04] | |
 | H7 calm minus wild stocks | dev | 3745 | 0.29 [-0.13, 0.72] | 0.26 [-0.17, 0.68] | Too weak, and only the market in val |
 | | val | 1259 | 0.14 [-0.60, 0.87] | 0.10 [-0.63, 0.84] | |
+| H8 fade moves without news | dev | 3021 | 1.30 [0.82, 1.77] | 0.56 [0.08, 1.03] | Too weak in val; settings of 10 and 20 days make little or lose |
+| | val | 1259 | 0.84 [0.10, 1.57] | 0.19 [-0.55, 0.92] | |
+| H9 follow earnings-day moves | dev | 3021 | 0.76 [0.29, 1.24] | 0.23 [-0.24, 0.71] | Breaks even at 4.8 bp in val |
+| | val | 1259 | 0.67 [-0.07, 1.41] | -0.02 [-0.75, 0.72] | |
 
-Periods: dev = through 2015, val = 2016-2020, holdout = 2021 on. **The holdout has never been opened.**
+Periods: dev = through 2015 (H8 and H9: from 2004), val = 2016-2020, holdout = 2021 on. **The holdout has never been opened.**
+
+### News (study 4)
+
+**Knowing the news helped, but neither idea passed.** We matched [each company filing](alphalab/filings.py) to its trading day and
+compared moves in the same [size classes](results/study4.txt), before costs:
+
+| Average profit per move, over the average stock | dev | val |
+|---|---:|---:|
+| Bet against a 5-day move without news, 5 days | +9.6 bp | +7.0 bp |
+| Bet against a 5-day move with news, 5 days | +2.9 bp | +3.8 bp |
+| Difference [90%] | +6.7 [+3.9, +10.0] | +3.2 [-1.3, +7.3] |
+| Follow a big move on an earnings day, 40 days | +37.9 bp | +19.1 bp |
+| Follow a big move on any other day, 40 days | -10.7 bp | -40.7 bp |
+| Difference [90%] | +48.6 [+17.9, +76.8] | +59.8 [+19.7, +106.8] |
+
+Earnings days differ clearly from other days in both periods. Quiet moves differ clearly from moves with news only in dev.
+H8 did cover its costs in val, but its Sharpe was too low and too uncertain.
 
 ### Corrective AI (HOAIT ch. 8)
 
@@ -101,7 +122,7 @@ dollar volume over the previous 20 trading days. H4 counts entries only.
 - Before 3 April 2014, GOOG duplicates GOOGL in the stock file, so we keep only GOOGL for those dates.
 - H4 assumes you see the opening price and still trade at it.
 - The deflated-Sharpe hurdle is 1.92 in Study 1. That is the best Sharpe we expect from luck alone across 23 settings.
-  In Study 3 it is 1.81 across 28.
+  In Study 3 it is 1.81 across 28. In Study 4 it is 2.00 for H8 and 1.97 for H9, across 71 tries.
   Trading costs vary widely across ideas. Every idea also fails a dev or val threshold, so the hurdle changes no verdict.
 - The author of the code (an AI model) knows market history after 2020. Only paper trading is truly out of sample.
 
@@ -129,11 +150,14 @@ sides of each trade (QT ch. 3, Example 3.3). We cannot measure it from this file
 The environment lives in `.venv` (Python 3.12, from Anaconda). It does not touch your other environments.
 
     .venv\Scripts\activate                     # PowerShell; do this first in every new terminal
-    python -m pytest -n 4 tests                # 106 tests, including look-ahead tests
+    python -m pytest -n 4 tests                # all tests, including look-ahead tests
+    git config core.hooksPath .githooks        # once: run the tests and the record check before every push
     python study1.py                           # the six ideas
     .venv/Scripts/python.exe profile_ideas.py  # rebuild results/profile.txt
     python study2.py                           # corrective AI
     python study3.py                           # calm stocks against wild ones
+    python -m alphalab.filings                 # company filing times from the SEC; needs the SEC_CONTACT setting
+    python study4.py                           # moves without news, and moves on earnings days
     python diagnose.py ; python diagnose_gap.py
     jupyter lab                                # notebooks
 
@@ -156,11 +180,11 @@ Start with `records/`, which covers both books. Do the exercise before moving on
 
 | Step | Read | Look at | Exercise |
 |---|---|---|---|
-| 1 | QT 1-2; HOAIT 3 | `registry.py` | Write your own idea as "a change in X leads to Y because Z". Add it as H8 before running anything. |
+| 1 | QT 1-2; HOAIT 3 | `registry.py` | Write your own idea as "a change in X leads to Y because Z". Add it as H10 before running anything. |
 | 2 | QT 3; HOAIT 2 (look-ahead) | `backtest.py`, `tests/` | Remove the one-day delay in `run` and see which tests catch it. Note how far H2's Sharpe jumps. |
 | 3 | QT 3 (costs, sample size) | `diagnose.py` | Find the cost at which H3 breaks even in val. Compare it with your broker's real costs. |
 | 4 | HOAIT 2 (sensitivity), QT 3 (snooping) | `stats.py`, `study1.py` | Test 100 random signals. Compare the best one with `luck_hurdle`. |
-| 5 | QT 7 (reversion, momentum, exits) | `signals.py` | Run your H8. Record the result, pass or fail. |
+| 5 | QT 7 (reversion, momentum, exits) | `signals.py` | Run your H10. Record the result, pass or fail. |
 | 6 | QT 6 (Kelly, risk) | `stats.py` | Compute half-Kelly leverage for H3 from dev. What drawdown would val have given you? |
 | 7 | HOAIT 4-5 | `corrective.py` | Replace the trees with logistic regression. If it does as well, prefer it. |
 | 8 | HOAIT 6, examples 3, 4, 10, 13 | your notes | For each: what is the baseline, how many settings were tried, what is out of sample? Example 13 is long-only as coded. |
@@ -187,8 +211,8 @@ Copy the layout from `records/sample/sample.md`, an invented record that shows e
   computer.
 
 ## Next studies (not started)
-Two ideas are next: fade only the moves that had no news (#29), and drift after earnings news (#32). Both need the time each
-company filing became public. H4 with the dispersion rule waits for official opening-auction prices with delisted
+None of the three ideas picked in the final review passed, and nothing else is ready to test. Every idea on val makes the next
+result there less convincing. Failed companies and smaller stocks are missing, and that data costs money, so the user decides. H4 with the dispersion rule waits for official opening-auction prices with delisted
 companies included.
 
 An idea that passes dev and val is first rebuilt by a second builder from its written rule. Then the user decides whether to

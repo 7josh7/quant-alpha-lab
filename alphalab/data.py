@@ -8,6 +8,7 @@ Two data sets, with very different quality:
 from __future__ import annotations
 import dataclasses, datetime as dt, json, pathlib, sys
 import numpy as np, pandas as pd
+from . import looks
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 SRC = ROOT.parent / "LCC-QWIM"
@@ -34,13 +35,14 @@ class Panel:
     close: np.ndarray
     volume: np.ndarray
     cash: np.ndarray          # daily return on cash
+    source: str = ""          # which real prices these are; empty for made-up ones
 
     def until(self, end) -> "Panel":
         n = int(self.dates.searchsorted(pd.Timestamp(end), side="right"))
         return self.head(n)
 
     def head(self, n) -> "Panel":
-        return Panel(self.dates[:n], self.names, *(getattr(self, f)[:n] for f in FIELDS), self.cash[:n])
+        return Panel(self.dates[:n], self.names, *(getattr(self, f)[:n] for f in FIELDS), self.cash[:n], self.source)
 
 
 def _cash(dates) -> np.ndarray:
@@ -87,7 +89,8 @@ def _load(kind, *, visible=True) -> Panel:
         if visible and (dates > PERIODS["val"][1]).any():
             raise ValueError(f"{path} extends into the holdout. Run python -m alphalab.data split")
         get = lambda f: z[f].astype(float) if f in z.files else np.full(z["close"].shape, np.nan)
-        p = Panel(dates, z["names"].tolist(), *(get(f) for f in FIELDS), z["cash"])
+        p = Panel(dates, z["names"].tolist(), *(get(f) for f in FIELDS), z["cash"],
+                  kind if visible else f"{kind} with holdout")
     return _clean(p) if kind == "stocks" else p
 
 
@@ -112,15 +115,17 @@ def load(kind: str, upto: str = "val") -> Panel:
     """Data through the end of `upto`. The holdout is refused here on purpose."""
     if upto not in ("dev", "val"):
         raise PermissionError("Use open_holdout(): it records who looked, when and why.")
+    looks.add(kind)
     return _load(kind).until(PERIODS[upto][1])
 
 
 def open_holdout(kind: str, reason: str) -> Panel:
     """Return the full history and write the look down. Every look makes the holdout less of a holdout."""
     log = ROOT / "results" / "holdout_looks.json"
-    looks = json.loads(log.read_text()) if log.exists() else []
-    looks.append({"when": dt.datetime.now().isoformat(timespec="seconds"), "data": kind, "reason": reason})
-    log.write_text(json.dumps(looks, indent=1))
+    past = json.loads(log.read_text()) if log.exists() else []
+    past.append({"when": dt.datetime.now().isoformat(timespec="seconds"), "data": kind, "reason": reason})
+    log.write_text(json.dumps(past, indent=1))
+    looks.add(f"{kind} with holdout")
     return _load(kind, visible=False)
 
 

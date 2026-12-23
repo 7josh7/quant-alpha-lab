@@ -6,6 +6,7 @@ decision[t]  target weights (fraction of capital) chosen with data up to the clo
 from __future__ import annotations
 import dataclasses
 import numpy as np
+from . import looks
 
 
 @dataclasses.dataclass
@@ -81,6 +82,7 @@ def run(p, decision, cost_bps, borrow_bps=50.0, fill="next_open", excess=False) 
         traded[t] = turn[t] * (1 + r1)
         borrow[t] = np.maximum(-W[t], 0).sum() * borrow_bps / 1e4 / 252
         cost[t] = traded[t] * cost_bps / 1e4 + borrow[t]
+    looks.tried(p, decision, fill)
     return Result(p.dates, gross, gross - cost, turn, W, sides, orders, traded, borrow)
 
 
@@ -94,5 +96,6 @@ def run_open_to_close(p, w_open, cost_bps) -> Result:
     orders = np.abs(w)
     turn = 2 * orders.sum(1)
     traded = (orders * (2 + intraday)).sum(1)
+    looks.tried(p, w_open, "open_to_close")
     return Result(p.dates, gross, gross - traded * cost_bps / 1e4, turn, w, _sides(w, intraday),
                   orders, traded, np.zeros_like(gross))
