@@ -77,6 +77,10 @@ It passes only if ALL hold, with the default setting and after costs:
  6. The part not explained by that average has a positive mean in both dev and val.
 A pass is still only a lead until it is compared with the known factors, which needs a file we have not downloaded."""
 
+STUDY3_NOTES = """2026-12-23, written after the result.
+The market average uses stocks that were liquid the day before. A stock needs about 80% of the days in the window.
+Scoring starts at row 280 as in Study 1. The first run missed five month ends. We restored them later."""
+
 LATER_IDEAS = registry({
  "H7_calm_minus_wild": Idea("Investors who cannot borrow overpay for risky stocks, so calm ones earn more for their risk.",
     "stocks", s.calm_minus_wild, dict(lookback=252, universe=300), 5, "next_open",

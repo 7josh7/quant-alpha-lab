@@ -21,7 +21,7 @@ dev, val = (data.mask(p.dates, k) & (np.arange(len(yrs)) >= 280) for k in ("dev"
 print(f"cost bp  idea     dev ({dev.sum()} days)       val ({val.sum()} days)")
 for c in (0, 1, 2, 3, 5, 10):
     for name, x in (("gap", g), ("rev5", r5)):
-        net = x.gross - x.turnover * c / 1e4
+        net = x.gross - x.traded * c / 1e4
         print(f"{c:7}  {name:4}{stats.sharpe_text(net[dev]):>22}{stats.sharpe_text(net[val]):>22}")
 e = data.load("etfs"); iv = pd.Series(bt.close_returns(e)[:, e.names.index("IVV")], e.dates)
 ew = pd.Series(np.nanmean(bt.close_returns(p), 1), p.dates); j = pd.concat([ew, iv], axis=1).dropna()

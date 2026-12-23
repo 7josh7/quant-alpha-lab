@@ -1,6 +1,6 @@
 import unittest
 import numpy as np, pandas as pd
-from alphalab import backtest as bt, data, profile
+from alphalab import backtest as bt, data, profile, stats
 
 
 def panel(op, close):
@@ -11,6 +11,22 @@ def panel(op, close):
 
 
 class Profile(unittest.TestCase):
+    def test_cost_on_value_at_each_fill(self):
+        p = panel([100, 100, 110], [100, 100, 110])
+        for fill in ("next_open", "next_close"):
+            with self.subTest(fill=fill):
+                r = bt.run(p, np.array([[1.], [-1.], [0.]]), 5, 0, fill)
+                # Sell $110 and short $110. At 5 bp that costs $0.11 per $100.
+                self.assertAlmostEqual(r.net[2], .0989)
+                self.assertAlmostEqual(r.turnover[2], 2)
+                # The study breaks even at $10 of fees on $100 + $220 traded.
+                self.assertAlmostEqual(stats.summary(r, slice(None))["breakeven_bps"], 312.5)
+        with self.subTest(fill="open_to_close"):
+            r = bt.run_open_to_close(panel([100], [110]), np.array([[-1.]]), 5)
+            # Short $100, cover $110. Lose $10 plus $0.105.
+            self.assertAlmostEqual(r.net[0], -.10105)
+            self.assertAlmostEqual(r.turnover[0], 2)
+
     def test_saved_report_covers_each_idea_and_scored_year(self):
         from alphalab.registry import IDEAS
 
@@ -24,7 +40,7 @@ class Profile(unittest.TestCase):
         for row in years:
             self.assertEqual(len(row), 1 + len(IDEAS))
 
-    @unittest.skipUnless((data.CACHE / "stocks.npz").exists(), "build the data first")
+    @unittest.skipUnless((data.CACHE / "stocks_visible.npz").exists(), "split the data first")
     def test_h3_sides_add_to_gross_daily_and_in_both_periods(self):
         from alphalab.registry import IDEAS
         from study1 import simulate, start
@@ -77,11 +93,14 @@ class Profile(unittest.TestCase):
         np.testing.assert_allclose(r.sides[0], [-.05, .10])
         self.assertAlmostEqual(r.sides[0].sum(), r.gross[0])
 
-    def test_close_fill_allocates_cash_to_the_new_positions(self):
-        p = panel([100, 100, 110], [100, 100, 110])
+    def test_close_fill_finances_the_positions_held_all_day(self):
+        p = panel([100, 100, 110, 110], [100, 100, 110, 110])
         p.cash[:] = .01
-        r = bt.run(p, np.array([[.5], [-1.], [0.]]), 0, fill="next_close", excess=True)
-        np.testing.assert_allclose(r.sides, [[0, 0], [-.005, 0], [.05, .01]])
+        r = bt.run(p, np.array([[.5], [-1.], [0.], [0.]]), 0, 252, fill="next_close", excess=True)
+        # Half long earns 5% less 0.5% cash. The flat-price short earns 1% less 1 bp borrow.
+        self.assertAlmostEqual(r.gross[2], .045)
+        np.testing.assert_allclose(r.sides, [[0, 0], [0, 0], [.045, 0], [0, .01]])
+        np.testing.assert_allclose(r.net, [0, 0, .045, .0099])
         np.testing.assert_allclose(r.sides.sum(1), r.gross)
 
     def test_switch_at_open_earns_overnight_long_then_intraday_short(self):

@@ -16,27 +16,28 @@ can make these intervals misleading.
 
 | Idea | Period | Days | Gross [90%] | Net [90%] | Why it failed |
 |---|---|---:|---:|---:|---|
-| H1 ETF trend, 12 months | dev | 1883 | 0.59 [-0.01, 1.19] | 0.56 [-0.04, 1.16] | Negative net Sharpe in val |
-| | val | 1259 | -0.12 [-0.86, 0.61] | -0.18 [-0.91, 0.56] | |
+| H1 ETF trend, 12 months | dev | 1883 | 0.62 [0.01, 1.22] | 0.59 [-0.02, 1.19] | Negative net Sharpe in val |
+| | val | 1259 | -0.14 [-0.88, 0.59] | -0.20 [-0.93, 0.54] | |
 | H2 one-day stock reversal | dev | 3745 | 0.93 [0.51, 1.36] | -1.05 [-1.47, -0.62] | Breaks even at 2.4 bp in dev |
 | | val | 1259 | 0.72 [-0.02, 1.45] | -1.34 [-2.08, -0.60] | |
 | H3 five-day stock reversal | dev | 3745 | 1.05 [0.63, 1.48] | 0.39 [-0.04, 0.82] | Breaks even at 8.4 bp in dev, less in val |
 | | val | 1259 | 0.69 [-0.05, 1.43] | 0.09 [-0.65, 0.83] | |
 | H4 fade opening gaps | dev | 3745 | 3.08 [2.65, 3.51] | 2.09 [1.66, 2.52] | Decay, costs and uncertain fills |
-| | val | 1259 | 1.25 [0.51, 1.99] | 0.12 [-0.62, 0.86] | |
-| H5 12-1 stock momentum | dev | 3745 | 0.06 [-0.36, 0.49] | 0.00 [-0.42, 0.43] | No edge in this universe |
-| | val | 1259 | -0.21 [-0.94, 0.53] | -0.27 [-1.00, 0.47] | |
+| | val | 1259 | 1.25 [0.51, 1.99] | 0.12 [-0.61, 0.86] | |
+| H5 12-1 stock momentum | dev | 3745 | 0.05 [-0.38, 0.48] | -0.01 [-0.44, 0.41] | No edge in this universe |
+| | val | 1259 | -0.21 [-0.95, 0.52] | -0.27 [-1.01, 0.47] | |
 | H6 drift after big moves | dev | 3745 | -0.03 [-0.46, 0.40] | -0.37 [-0.80, 0.06] | No edge |
 | | val | 1259 | -0.46 [-1.20, 0.28] | -0.78 [-1.51, -0.04] | |
 | H7 calm minus wild stocks | dev | 3745 | 0.29 [-0.13, 0.72] | 0.26 [-0.17, 0.68] | Too weak, and only the market in val |
-| | val | 1259 | 0.13 [-0.60, 0.87] | 0.10 [-0.64, 0.84] | |
+| | val | 1259 | 0.14 [-0.60, 0.87] | 0.10 [-0.63, 0.84] | |
 
 Periods: dev = through 2015, val = 2016-2020, holdout = 2021 on. **The holdout has never been opened.**
 
 ### Corrective AI (HOAIT ch. 8)
 
-**Corrective AI failed its test.** On H4, it beat all five copies trained on shuffled answers.
-The dispersion rule still scored slightly higher. It trades only when stock returns are more spread out than usual.
+**Corrective AI failed its test.** On H3, the idea alone scored higher.
+On H4, the best shuffled copy and the dispersion rule both scored higher.
+The dispersion rule trades only when stock returns are more spread out than usual.
 For both H3 and H4, the 90% interval for the AI's gain includes zero.
 
 All [scores](results/study2.txt) cover the same 1259 val days. Each gain is relative to the idea traded on its own.
@@ -44,18 +45,18 @@ All [scores](results/study2.txt) cover the same 1259 val days. Each gain is rela
 | Idea | Val net Sharpe [90%] | 90% interval for gain |
 |---|---:|---:|
 | H3 alone | 0.09 [-0.65, 0.83] | n/a |
-| H3 with AI | 0.13 [-0.61, 0.86] | -0.43 to +0.57 |
-| H4 alone | 0.12 [-0.62, 0.86] | n/a |
-| H4 with AI | 0.80 [0.07, 1.54] | -0.19 to +1.59 |
-| H4 with the best shuffled copy (`shuffle0`) | 0.60 [-0.13, 1.34] | -0.08 to +1.03 |
+| H3 with AI | 0.06 [-0.68, 0.79] | -0.56 to +0.50 |
+| H4 alone | 0.12 [-0.61, 0.86] | n/a |
+| H4 with AI | 0.57 [-0.17, 1.30] | -0.41 to +1.33 |
+| H4 with the best shuffled copy (`shuffle2`) | 0.58 [-0.16, 1.31] | -0.09 to +1.03 |
 | H4 with the dispersion rule | 0.83 [0.09, 1.56] | +0.25 to +1.18 |
 
 Removing one duplicate stock out of 503 moved val net Sharpe by up to 0.56[^shuffle] for models trained on
 shuffled answers, so we treat differences that size between models as noise.
 These model scores move by up to about 0.3 between scikit-learn versions, which is itself a warning.
 
-[^shuffle]: H4 `shuffle3` fell from 0.35 to -0.21 in [the printed results](results/study2.txt).
-    The [unrounded scores](results/study2.json) differ by 0.555.
+[^shuffle]: Before the cost fix, H4 `shuffle3` fell from 0.35 to -0.21 when we removed the duplicate
+    in commit `80675dc`. The unrounded scores differed by 0.555.
 
 ### H4 opening gaps
 
@@ -79,14 +80,14 @@ net return is positive. Days under water count consecutive closes below the prev
 
 | Idea | Months up | Longest under water (trading days) | Val gross long / short per year | Val capital, median / 5th percentile ($M) |
 |---|---:|---:|---:|---:|
-| H1 | 53.3% | 738 | 1.72% / -2.43% | n/a |
+| H1 | 53.3% | 738 | 1.65% / -2.47% | n/a |
 | H2 | 26.8% | 4,945 | 13.32% / -6.85% | 48.78 / 24.31 |
 | H3 | 50.2% | 2,280 | 9.03% / -4.59% | 379.75 / 252.99 |
 | H4 | 63.2% | 1,308 | -2.21% / 24.80% | 7.60 / 2.47 |
-| H5 | 53.1% | 3,140 | 8.76% / -10.63% | 137.35 / 97.80 |
+| H5 | 53.1% | 3,140 | 8.76% / -10.66% | 137.68 / 98.12 |
 | H6 | 43.9% | 4,854 | 5.17% / -8.19% | 103.32 / 50.59 |
 
-Gross contributions are daily averages times 252. H1 charges longs and credits shorts for cash after the trade.
+Gross contributions are daily averages times 252. H1 charges longs and credits shorts for cash on positions held during the day.
 On stock order days, capital is the amount at which any order first reaches 1% of that stock's average daily
 dollar volume over the previous 20 trading days. H4 counts entries only.
 
@@ -125,7 +126,7 @@ sides of each trade (QT ch. 3, Example 3.3). We cannot measure it from this file
 The environment lives in `.venv` (Python 3.12, from Anaconda). It does not touch your other environments.
 
     .venv\Scripts\activate                     # PowerShell; do this first in every new terminal
-    python -m pytest -n 4 tests                # 93 tests, including look-ahead tests
+    python -m pytest -n 4 tests                # 100 tests, including look-ahead tests
     python study1.py                           # the six ideas
     .venv/Scripts/python.exe profile_ideas.py  # rebuild results/profile.txt
     python study2.py                           # corrective AI
@@ -139,6 +140,8 @@ To rebuild `.venv` from scratch: `C:\Users\djfre\anaconda3\python.exe -m venv .v
 `pip install -r requirements.lock.txt` (exact versions used here). `requirements-deep.txt` lists the large
 deep-learning packages; they are not installed. `data/` holds a ready cache, so `../LCC-QWIM` and the Fed yield file in
 `../numeraxial` are needed only to rebuild it with `python -m alphalab.data`.
+Studies read only `stocks_visible.npz` and `etfs_visible.npz`. Both end on 2020-12-31.
+If you have only the full files, run `python -m alphalab.data split` once.
 
 The books' QuantConnect examples (`from AlgorithmImports import *`) do not run in this environment. They need a free
 QuantConnect account, which you create yourself.

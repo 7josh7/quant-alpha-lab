@@ -18,7 +18,7 @@ def report():
     panels = {kind: data.load(kind) for kind in ("etfs", "stocks")}
     periods = [
         "Study 1 defaults after warm-up. Gross returns are daily means x 252, rounded separately.",
-        "H1 charges cash to longs and credits shorts at post-trade weights.",
+        "H1 charges cash to longs and credits shorts on positions held during the day.",
         "Capital ($M) on order days when the first stock reaches 1% of its prior 20-day mean",
         "dollar volume. Orders use drifted weights. H4 counts entries only.",
         "",

@@ -44,7 +44,7 @@ Left out before the points:
 ## What study 3 found
 
 Calm stocks did a little better than wild ones, too little to trade. After costs the Sharpe was 0.26 [-0.17, 0.68] in dev and
-0.10 [-0.64, 0.84] in val. In val nothing was left once the market's part was taken out. It met 2 of its 6 pass marks.
+0.10 [-0.63, 0.84] in val. In val nothing was left once the market's part was taken out. It met 2 of its 6 pass marks.
 
 Our file has no failed companies, which works against this idea, and the ranges are wide. So the study shows no edge we can
 use. It does not prove that the effect is absent.

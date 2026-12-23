@@ -329,9 +329,10 @@ differences decide everything. The fine-tuned version takes three training steps
 
 ### Corrective AI improves a strategy
 
-It did not pass in our lab. On val it took H4 from 0.12 to 0.80, but the range of the gain runs from -0.19 to 1.59,
-and the simple rule "trade only when stocks move very differently from each other" got 0.83. Its features are far
-fewer than the authors'. So this says our version does not work well enough, not that theirs cannot.
+It did not pass in our lab. On val it took H4 from 0.12 to 0.57, but the range of the gain runs from -0.41 to 1.33. One of five
+models trained on shuffled answers reached 0.58, and the simple rule "trade only when stocks move very differently from
+each other" got 0.83. A small correction to our trading costs alone moved the AI's score from 0.80 to 0.57. Its features are
+far fewer than the authors'. So this says our version does not work well enough, not that theirs cannot.
 
 - Source: HOAIT ch. 8, What Is Corrective AI and Conditional Parameter Optimization ([record](../hoait-08.md))
 - Helps with: strategy

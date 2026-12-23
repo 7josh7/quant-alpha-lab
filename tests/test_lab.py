@@ -1,5 +1,6 @@
 """Run:  python -m unittest discover -s tests -v"""
-import json, pathlib, sys, unittest
+import json, pathlib, sys, tempfile, unittest
+from unittest.mock import patch
 import numpy as np, pandas as pd
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 from alphalab import backtest as bt, corrective as ca, data, signals as sg, stats
@@ -59,10 +60,25 @@ class Registry(unittest.TestCase):
 
 class LookAhead(unittest.TestCase):
     """Past decisions must survive cutting the future or rescaling one name."""
+    def test_month_ends_even_when_data_stop_today(self):
+        for day in ("2002-03-28", "2004-05-28", "2010-05-28", "2010-12-31",
+                    "2013-03-28", "2018-03-29", "2019-01-31", "2020-02-28"):
+            with self.subTest(day=day):
+                p = fake(65, 2)
+                p.dates = pd.bdate_range(end=day, periods=65)
+                w = sg.etf_trend(p, lookback=20)
+                self.assertTrue(np.isnan(w[-2]).all())
+                self.assertTrue(np.isfinite(w[-1]).all())
+
     def assert_truncation(self, f, **kw):
         p = fake()
         full = f(p, **kw)
-        for n in (100, 150, 400, 401, 555, 699):
+        active = np.flatnonzero(np.nansum(np.abs(full[1:-2]), axis=1) > 0) + 1
+        self.assertTrue(active.size, f"{f.__name__} never trades")
+        cuts = {100, 150, 400, 401, 555, 699}
+        for t in active[[0, len(active) // 2, -1]]:
+            cuts.update((t, t + 1, t + 2))
+        for n in sorted(cuts):
             np.testing.assert_allclose(f(p.head(n), **kw), full[:n], atol=1e-12, err_msg=f"{f.__name__} at {n}")
 
     def test_truncation(self):
@@ -75,6 +91,14 @@ class LookAhead(unittest.TestCase):
             return (p.close - year.mean(axis=0)) / year.std(axis=0)
 
         with self.assertRaises(AssertionError):
+            self.assert_truncation(cheat)
+
+    def test_truncation_catches_tomorrows_sign_at_month_end(self):
+        def cheat(p):
+            change = np.diff(p.close, axis=0, append=p.close[-1:])
+            return sg.calm_minus_wild(p) * np.sign(change)
+
+        with self.assertRaisesRegex(AssertionError, "cheat at"):
             self.assert_truncation(cheat)
 
     def assert_scale_invariant(self, f, **kw):
@@ -109,6 +133,18 @@ class LookAhead(unittest.TestCase):
 
 
 class CalmMinusWild(unittest.TestCase):
+    def test_small_and_nonpositive_side_betas(self):
+        # Only the last return is nonzero. The two stocks average +20% that day.
+        p = fake(65, 2)
+        p.dates = pd.bdate_range(end="2019-01-31", periods=65)
+        p.close[:] = 100
+        for prices, weights in [([101, 139], [.975, -.025]),  # betas .05 and 1.95
+                                ([100, 140], [0, 0]),        # 0 and 2
+                                ([80, 160], [0, 0])]:        # -1 and 3
+            with self.subTest(prices=prices):
+                p.close[-1] = prices
+                np.testing.assert_allclose(sg.calm_minus_wild(p, lookback=10)[-1], weights)
+
     def market(self, premium=0.0):
         """60 stocks whose true betas run from 0.4 to 1.6; `premium` is extra daily return per unit of calm."""
         p = fake(1500, 60, 5); g = np.random.default_rng(6); beta = np.linspace(.4, 1.6, 60)
@@ -237,6 +273,23 @@ class Stats(unittest.TestCase):
 
 
 class StockData(unittest.TestCase):
+    @unittest.skipUnless((data.CACHE / "stocks_visible.npz").exists(), "split the data first")
+    def test_no_valid_open_blanked_by_later_prices(self):
+        p = data.load("stocks")
+        with np.load(data.CACHE / "stocks_visible.npz") as z:
+            raw = z["open"]
+        lost = np.isfinite(raw) & (raw > 0) & ~np.isfinite(p.open)
+        if "GOOG" in p.names:
+            lost[p.dates < "2014-04-03", p.names.index("GOOG")] = False
+        self.assertEqual(np.count_nonzero(lost), 0)
+
+    @unittest.skipUnless((data.CACHE / "stocks_visible.npz").exists(), "split the data first")
+    def test_rebalance_on_last_session_of_each_full_month(self):
+        p = data.load("stocks")
+        w = sg.etf_trend(p, lookback=10, vol_days=10)
+        ends = p.dates[~p.dates.to_period("M").duplicated(keep="last")]
+        self.assertEqual(list(p.dates[np.isfinite(w).any(1)]), list(ends))
+
     def test_only_goog_is_blank_before_its_first_trading_day(self):
         p = fake(3, 2)
         p.names = ["GOOG", "GOOGL"]
@@ -247,7 +300,7 @@ class StockData(unittest.TestCase):
             bars[0, 0] = np.nan
             np.testing.assert_array_equal(getattr(cleaned, f), bars, err_msg=f)
 
-    @unittest.skipUnless((data.CACHE / "stocks.npz").exists(), "build the data first")
+    @unittest.skipUnless((data.CACHE / "stocks_visible.npz").exists(), "split the data first")
     def test_no_duplicate_stock_returns(self):
         p = data.load("stocks")
         returns = bt.close_returns(p).T
@@ -264,10 +317,36 @@ class StockData(unittest.TestCase):
 
 
 class Holdout(unittest.TestCase):
+    def test_only_logged_looks_need_the_full_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            (root / "results").mkdir()
+            full = root / "etfs.npz"
+            rows = dict(dates=np.array(["2020-12-31", "2021-01-04"], "datetime64[D]"),
+                        names=["A"], cash=[0., 0.])
+            np.savez(full, **rows, close=[[10.], [11.]])
+            np.savez(root / "stocks.npz", **rows, **{f: [[10.], [11.]] for f in data.FIELDS})
+            with patch.object(data, "ROOT", root), patch.object(data, "CACHE", root):
+                with self.assertRaisesRegex(FileNotFoundError, "python -m alphalab.data split"):
+                    data.load("etfs")
+                visible = root / "etfs_visible.npz"
+                visible.write_bytes(full.read_bytes())
+                with self.assertRaisesRegex(ValueError, "python -m alphalab.data split"):
+                    data.load("etfs")
+                data.split()
+                np.testing.assert_array_equal(data.load("stocks").open, [[10.]])
+                np.testing.assert_array_equal(data.open_holdout("etfs", "test").close, [[10.], [11.]])
+                full.unlink()
+                np.testing.assert_array_equal(data.load("etfs").close, [[10.]])
+                with self.assertRaises(FileNotFoundError):
+                    data.open_holdout("etfs", "missing")
+                looks = json.loads((root / "results/holdout_looks.json").read_text())
+                self.assertEqual([x["reason"] for x in looks], ["test", "missing"])
+
     def test_locked(self):
         with self.assertRaises(PermissionError): data.load("etfs", "holdout")
 
-    @unittest.skipUnless((data.CACHE / "etfs.npz").exists(), "build the data first")
+    @unittest.skipUnless((data.CACHE / "etfs_visible.npz").exists(), "split the data first")
     def test_default_load_stops_before_holdout(self):
         self.assertLess(data.load("etfs").dates[-1], pd.Timestamp(data.PERIODS["holdout"][0]))
 

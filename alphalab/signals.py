@@ -2,7 +2,24 @@
 half short, H7 holds more of its calm side so that both sides carry the same market risk."""
 from __future__ import annotations
 import numpy as np, pandas as pd
+from pandas.tseries.holiday import (AbstractHolidayCalendar, Holiday, nearest_workday, sunday_to_monday,
+                                    USMartinLutherKingJr, USPresidentsDay, GoodFriday, USMemorialDay,
+                                    USLaborDay, USThanksgivingDay)
 from .backtest import close_returns
+
+
+class NYSE(AbstractHolidayCalendar):
+    rules = [
+        Holiday("New Year", month=1, day=1, observance=sunday_to_monday),
+        USMartinLutherKingJr, USPresidentsDay, GoodFriday, USMemorialDay,
+        Holiday("Juneteenth", month=6, day=19, start_date="2022-01-01", observance=nearest_workday),
+        Holiday("Independence Day", month=7, day=4, observance=nearest_workday),
+        USLaborDay, USThanksgivingDay,
+        Holiday("Christmas", month=12, day=25, observance=nearest_workday),
+    ]
+
+
+NYSE_DAYS = pd.offsets.CustomBusinessDay(calendar=NYSE()).calendar
 
 
 def _roll(x, n, f, minp=None):
@@ -18,10 +35,10 @@ def _unit(w):
     return np.nan_to_num(np.divide(w, g, out=np.zeros_like(w), where=g > 0))
 
 def _month_end(dates):
-    """True on the last trading day of each month that is followed by another month in the CALENDAR
-    (uses the business-day calendar, not the next row, so truncating the data changes nothing)."""
-    nxt = dates + pd.offsets.BDay(1)
-    return np.asarray(nxt.month != dates.month)
+    """Last scheduled NYSE session, known without the next row."""
+    days = dates.to_numpy(dtype="datetime64[D]")
+    nxt = days.astype("datetime64[M]") + np.timedelta64(1, "M")
+    return days == np.busday_offset(nxt, -1, roll="forward", busdaycal=NYSE_DAYS)
 
 def _only_on(w, days):
     w = w.copy(); w[~days] = np.nan; return w
@@ -101,6 +118,7 @@ def calm_minus_wild(p, lookback=252, universe=300):
     k = np.nan_to_num(rank - np.nanmean(rank, axis=1, keepdims=True))
     side = lambda s: np.divide(s, s.sum(1, keepdims=True), out=np.zeros_like(s), where=s.sum(1, keepdims=True) > 0)
     long, short = side(np.maximum(-k, 0)), side(np.maximum(k, 0))
-    risk = lambda s: np.maximum(np.nansum(s * beta, axis=1, keepdims=True), .1)   # floor keeps the sizes sensible
+    risk = lambda s: np.nansum(s * beta, axis=1, keepdims=True)
     a, b = risk(long), risk(short)
-    return _only_on((b * long - a * short) / (a + b), _month_end(p.dates))
+    w = np.divide(b * long - a * short, a + b, out=np.zeros_like(beta), where=(a > 0) & (b > 0))
+    return _only_on(w, _month_end(p.dates))
