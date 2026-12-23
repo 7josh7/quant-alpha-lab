@@ -1217,5 +1217,31 @@
   -0.41007298538141723,
   -0.6483309395410713,
   -0.46314469612592996
- ]
+ ],
+ "membership_bias": {
+  "H1_etf_trend": {
+   "direction": "little",
+   "reason": "Both sides trade funds. Hindsight enters through which funds we chose."
+  },
+  "H2_reversal_1d": {
+   "direction": "flatters",
+   "reason": "Longs avoid big bets on collapsing firms, likely outweighing short losses on rising future entrants."
+  },
+  "H3_reversal_5d": {
+   "direction": "flatters",
+   "reason": "Longs skip repeated buys in failing firms, likely saving more than shorts lose on future entrants."
+  },
+  "H4_gap_reversal": {
+   "direction": "either",
+   "reason": "After a gap, longs avoid further falls in failing firms but shorts lose if future entrants rally into the close."
+  },
+  "H5_momentum_12_1": {
+   "direction": "hurts",
+   "reason": "Year-long losers include future failures. Missing those shorts likely costs more than longs gain on entrants."
+  },
+  "H6_shock_drift": {
+   "direction": "either",
+   "reason": "Longs can ride good news in future entrants, but shorts miss bad news in firms that shrink out."
+  }
+ }
 }

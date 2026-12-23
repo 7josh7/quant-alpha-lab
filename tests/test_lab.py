@@ -1,9 +1,9 @@
 """Run:  python -m unittest discover -s tests -v"""
-import pathlib, sys, unittest
+import json, pathlib, sys, unittest
 import numpy as np, pandas as pd
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 from alphalab import backtest as bt, corrective as ca, data, signals as sg, stats
-from alphalab.registry import IDEAS
+from alphalab.registry import IDEAS, registry
 
 
 def fake(T=700, N=40, seed=0):
@@ -15,6 +15,46 @@ def fake(T=700, N=40, seed=0):
     return data.Panel(d, [f"S{i}" for i in range(N)], op, hi, lo, close, g.lognormal(14, .6, (T, N)), np.full(T, 1e-4))
 
 
+class Registry(unittest.TestCase):
+    def test_study_saves_the_judgment_for_each_idea(self):
+        report = pathlib.Path(__file__).resolve().parents[1] / "results" / "study1.json"
+        bias = json.loads(report.read_text())["membership_bias"]
+        for name, idea in IDEAS.items():
+            self.assertEqual(bias[name], {"direction": idea.direction, "reason": idea.reason})
+
+    def test_study_shows_the_judgment_with_each_result(self):
+        table = pathlib.Path(__file__).resolve().parents[1] / "results" / "study1.txt"
+        lines = table.read_text().splitlines()
+        for name, idea in IDEAS.items():
+            val = next(i for i, line in enumerate(lines) if line.split()[:2] == [name, "val"])
+            self.assertIn(idea.direction, lines[val + 1], name)
+            self.assertIn(idea.reason, lines[val + 1], name)
+
+    def test_new_entries_cannot_bypass_registration(self):
+        ideas = registry({})
+        with self.assertRaises(TypeError):
+            ideas["H7"] = ()
+
+    def test_registration_requires_one_line_of_reasoning(self):
+        for reason in (None, "   ", "one\ntwo", "one\n"):
+            with self.subTest(reason=reason), self.assertRaisesRegex(ValueError, "H7.*reason"):
+                registry({"H7": IDEAS["H1_etf_trend"]._replace(reason=reason)})
+
+    def test_registration_rejects_an_unknown_direction(self):
+        with self.assertRaisesRegex(ValueError, "H7.*direction"):
+            registry({"H7": IDEAS["H1_etf_trend"]._replace(direction="unknown")})
+
+    def test_registration_rejects_an_old_entry_without_a_judgment(self):
+        with self.assertRaisesRegex(ValueError, "H7.*direction.*reason"):
+            registry({"H7": IDEAS["H1_etf_trend"][:-2]})
+
+    def test_every_idea_explains_membership_bias(self):
+        for name, idea in IDEAS.items():
+            self.assertIn(idea.direction, ("flatters", "hurts", "either", "little"), name)
+            self.assertTrue(idea.reason.strip(), name)
+            self.assertEqual(len(idea.reason.splitlines()), 1, name)
+
+
 class LookAhead(unittest.TestCase):
     """Past decisions must survive cutting the future or rescaling one name."""
     def assert_truncation(self, f, **kw):
@@ -24,8 +64,8 @@ class LookAhead(unittest.TestCase):
             np.testing.assert_allclose(f(p.head(n), **kw), full[:n], atol=1e-12, err_msg=f"{f.__name__} at {n}")
 
     def test_truncation(self):
-        for _, _, f, kw, *_rest in IDEAS.values():
-            self.assert_truncation(f, **kw)
+        for idea in IDEAS.values():
+            self.assert_truncation(idea.signal, **idea.params)
 
     def test_truncation_catches_trading_during_fit(self):
         def cheat(p):
@@ -45,8 +85,8 @@ class LookAhead(unittest.TestCase):
         np.testing.assert_allclose(f(q, **kw), weights, atol=1e-12, err_msg=f"{f.__name__} changed after scaling S0")
 
     def test_scaling_one_name(self):
-        for _, _, f, kw, *_rest in IDEAS.values():
-            self.assert_scale_invariant(f, **kw)
+        for idea in IDEAS.values():
+            self.assert_scale_invariant(idea.signal, **idea.params)
 
     def test_scaling_catches_a_price_filter(self):
         def under_50(p):
@@ -111,10 +151,11 @@ class Engine(unittest.TestCase):
         self.assertAlmostEqual(np.prod(1 + bt.run(p, dec, 0).gross), p.close[-1, 0] / p.open[1, 0], places=9)
 
     def test_no_edge_in_noise(self):
-        for name, (_, _, f, kw, _, fill, _) in IDEAS.items():
+        for name, idea in IDEAS.items():
             s = []
+            fill = idea.fill
             for seed in range(4):
-                p = fake(1200, 60, seed); w = f(p, **kw)
+                p = fake(1200, 60, seed); w = idea.signal(p, **idea.params)
                 r = bt.run_open_to_close(p, w, 0) if fill == "open_to_close" else bt.run(p, w, 0, 0, fill)
                 s.append(stats.sharpe(r.gross[300:]))
             self.assertLess(abs(np.mean(s)), 1.2, name)

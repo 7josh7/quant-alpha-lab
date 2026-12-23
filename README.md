@@ -52,11 +52,29 @@ versions, which is itself a warning.
   plain dev or val threshold, so no verdict depends on it.
 - The author of the code (an AI model) knows market history after 2020. Only paper trading is truly out of sample.
 
+### Which way does 2025 membership push each result?
+
+We miss companies that failed, were bought or shrank out of the index. We also include smaller companies
+before they grew into it, if they were liquid enough. These are judgments about the likely effect on both
+sides of each trade (QT ch. 3, Example 3.3). We cannot measure it from this file.
+
+- **H1 ETF trend — little.** Both sides trade funds. The choice of funds can still reflect hindsight.
+- **H2 one-day reversal — flatters.** The biggest daily drops get the biggest long bets. Avoiding collapses
+  likely saves more than shorts lose on rising future members.
+- **H3 five-day reversal — flatters.** Overlapping bets can keep buying a failing firm. Skipping those losses
+  likely matters more than shorting future members as they rise.
+- **H4 gap reversal — either.** After a gap down, longs avoid some failing firms that keep falling. After a gap
+  up, shorts can lose on future members that keep rising. Both trades end at the close.
+- **H5 momentum — hurts.** Some of the past year's losers keep falling until they leave the index. Missing those
+  profitable shorts likely costs more than longs gain from holding future members.
+- **H6 shock drift — either.** Longs can benefit when good news lifts future members further. Shorts miss
+  continued falls after bad news at companies that drop out.
+
 ## Set up and run
 The environment lives in `.venv` (Python 3.12, from Anaconda). It does not touch your other environments.
 
     .venv\Scripts\activate                     # PowerShell; do this first in every new terminal
-    python -m pytest -n 4 tests                # 69 tests, including look-ahead tests
+    python -m pytest -n 4 tests                # 76 tests, including look-ahead tests
     python study1.py                           # the six ideas
     python study2.py                           # corrective AI
     python diagnose.py ; python diagnose_gap.py

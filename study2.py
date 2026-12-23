@@ -10,10 +10,11 @@ PRIMARIES = ("H3_reversal_5d", "H4_gap_reversal")
 
 def overlay(p, name, on):
     """Re-run the primary with day t+1's bets multiplied by on[t] (so switching on and off pays its own costs)."""
-    _, _, f, kw, bps, fill, _ = IDEAS[name]; w = f(p, **kw)
-    if fill == "open_to_close":
-        return bt.run_open_to_close(p, w * np.concatenate([[0], on[:-1]])[:, None], bps)
-    return bt.run(p, w * on[:, None], bps, fill=fill)
+    idea = IDEAS[name]
+    w = idea.signal(p, **idea.params)
+    if idea.fill == "open_to_close":
+        return bt.run_open_to_close(p, w * np.concatenate([[0], on[:-1]])[:, None], idea.bps)
+    return bt.run(p, w * on[:, None], idea.bps, fill=idea.fill)
 
 
 def job(name, rule):

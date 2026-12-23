@@ -26,23 +26,25 @@ def start(panel):                       # skip the warm-up year so every idea is
 if __name__ == "__main__":
     panels = {k: data.load(k) for k in ("etfs", "stocks")}
     rows, series = [], {}
-    jobs = [(n, {**kw, **k}) for n, (_, _, _, kw, _, _, near) in IDEAS.items() for k in [kw] + near]
-    done = Parallel(n_jobs=6)(delayed(one)(IDEAS[n][1], IDEAS[n][2], k, IDEAS[n][4], IDEAS[n][5]) for n, k in jobs)
+    jobs = [(idea, {**idea.params, **k}) for idea in IDEAS.values() for k in [idea.params] + idea.near]
+    done = Parallel(n_jobs=6)(delayed(one)(idea.kind, idea.signal, k, idea.bps, idea.fill) for idea, k in jobs)
     done = iter(done)
-    for name, (claim, kind, f, kw, bps, fill, near) in IDEAS.items():
-        p = panels[kind]
-        for i, k in enumerate([kw] + near):
+    for name, idea in IDEAS.items():
+        p = panels[idea.kind]
+        for i, k in enumerate([idea.params] + idea.near):
             r = next(done)
             for per in ("dev", "val"):
-                rows.append({"idea": name, "params": {**kw, **k}, "default": i == 0, "period": per,
+                rows.append({"idea": name, "params": {**idea.params, **k}, "default": i == 0, "period": per,
                              **stats.summary(r, data.mask(p.dates, per) & start(p))})
             if i == 0: series[name] = (r, start(p))
     trials = [r["sharpe_net"] for r in rows if r["period"] == "dev"]
     print(f"{len(trials)} settings tried; best Sharpe expected from luck alone: {stats.luck_hurdle(trials):.2f}\n")
+    print("The 2025 S&P 500 list omits failures, buyouts and other exits. It includes firms before they joined.")
+    print("The line below each idea gives our judgment of the likely effect across its settings.\n")
     print(f"{'idea':18}period  days{'gross Sharpe [90%]':>22}{'net Sharpe [90%]':>22}"
           f"{'t':>7}{'turn/day':>10}{'breakeven bp':>14}{'near>0':>8}{'DSR':>6}  gate")
-    out = {}
-    for name in IDEAS:
+    out, bias = {}, {}
+    for name, idea in IDEAS.items():
         g = lambda per, d: [r for r in rows if r["idea"] == name and r["period"] == per and r["default"] == d]
         d, v = g("dev", True)[0], g("val", True)[0]
         near = np.mean([r["sharpe_net"] > 0 for r in g("dev", False)])
@@ -56,6 +58,8 @@ if __name__ == "__main__":
             print(f"{name:18}{row['period']:6}{row['days']:6}{gross:>22}{net:>22}"
                   f"{row['t']:7.2f}{row['turnover_day']:10.2f}{row['breakeven_bps']:14.1f}"
                   f"{gate if row is d else ''}")
+        print(f"  {idea.direction:10}{idea.reason}")
+        bias[name] = {"direction": idea.direction, "reason": idea.reason}
     print("\nNeighbouring settings, net Sharpe [90%] and scored days")
     print(f"  {'idea':18}{'params':30}{'dev days':>10}{'dev net [90%]':>22}{'val days':>10}{'val net [90%]':>22}")
     for r in rows:
@@ -64,4 +68,6 @@ if __name__ == "__main__":
             dev = stats.format_sharpe(r["sharpe_net"], r["sharpe_net_90"])
             val = stats.format_sharpe(v["sharpe_net"], v["sharpe_net_90"])
             print(f"  {r['idea']:18}{str(r['params']):30}{r['days']:10}{dev:>22}{v['days']:10}{val:>22}")
-    json.dump({"rows": rows, "gate": out, "trials": trials}, open("results/study1.json", "w"), indent=1)
+    report = {"rows": rows, "gate": out, "trials": trials, "membership_bias": bias}
+    with open("results/study1.json", "w") as file:
+        json.dump(report, file, indent=1)
