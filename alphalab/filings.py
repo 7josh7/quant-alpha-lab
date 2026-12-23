@@ -2,6 +2,7 @@
 Run:  python -m alphalab.filings [TICKER ...]
 The SEC asks automated visitors for a contact address. It is read from the SEC_CONTACT setting and never printed."""
 import gzip, json, os, re, sys, time, urllib.request
+from urllib.error import HTTPError
 from . import data
 
 FOLDER = data.CACHE / "sec"
@@ -25,11 +26,17 @@ def saved_setting():
 def fetch(url):
     contact = os.environ.get("SEC_CONTACT") or saved_setting()
     if not contact: sys.exit("Set SEC_CONTACT to the address the SEC may write to, then run this again.")
-    time.sleep(PAUSE)
     ask = urllib.request.Request(url, headers={"User-Agent": f"personal research {contact}", "Accept-Encoding": "gzip"})
-    with urllib.request.urlopen(ask, timeout=60) as r:
-        body = r.read()
-        return gzip.decompress(body) if r.headers.get("Content-Encoding") == "gzip" else body
+    for wait in (5, 20, 60, None):             # seconds to wait after a dropped connection
+        time.sleep(PAUSE)
+        try:
+            with urllib.request.urlopen(ask, timeout=60) as r:
+                body = r.read()
+                return gzip.decompress(body) if r.headers.get("Content-Encoding") == "gzip" else body
+        except HTTPError: raise                # the SEC said no, so stop
+        except OSError:
+            if wait is None: raise
+            time.sleep(wait)
 
 
 def download(names, folder=FOLDER, get=fetch):

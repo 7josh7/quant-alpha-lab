@@ -1,4 +1,5 @@
-import json, os, pathlib, tempfile, unittest
+import io, json, os, pathlib, tempfile, unittest
+from urllib.error import HTTPError, URLError
 from unittest.mock import patch
 from alphalab import filings
 
@@ -55,3 +56,16 @@ class Download(unittest.TestCase):
              patch("urllib.request.urlopen") as web:
             with self.assertRaisesRegex(SystemExit, "SEC_CONTACT"): filings.fetch("https://data.sec.gov/x")
         web.assert_not_called()
+
+    def answer(self, *replies):
+        """Fetch one page while the web gives these replies in turn. Returns the page and the number of requests."""
+        with patch.dict(os.environ, {"SEC_CONTACT": "someone"}), patch("time.sleep"), \
+             patch("urllib.request.urlopen", side_effect=replies) as web:
+            try: return filings.fetch("https://data.sec.gov/x"), web.call_count
+            except OSError as e: return type(e), web.call_count
+
+    def test_a_dropped_connection_is_tried_again_but_a_refusal_is_not(self):
+        page = io.BytesIO(b"{}"); page.headers = {}
+        self.assertEqual(self.answer(URLError("reset"), page), (b"{}", 2))
+        self.assertEqual(self.answer(HTTPError("x", 403, "no", {}, None), page), (HTTPError, 1))
+        self.assertEqual(self.answer(*[URLError("reset")] * 9), (URLError, 4))
