@@ -2,10 +2,13 @@
 Run:  python -m alphalab.filings [TICKER ...]
 The SEC asks automated visitors for a contact address. It is read from the SEC_CONTACT setting and never printed."""
 import gzip, json, os, re, sys, time, urllib.request
+from typing import NamedTuple
 from urllib.error import HTTPError
+import numpy as np, pandas as pd
 from . import data
 
 FOLDER = data.CACHE / "sec"
+TABLE = data.CACHE / "filings_visible.npz"
 TICKERS = "https://www.sec.gov/files/company_tickers.json"
 HISTORY = "https://data.sec.gov/submissions/"
 PAUSE = .25                                   # seconds; the SEC allows 10 requests a second
@@ -59,7 +62,62 @@ def download(names, folder=FOLDER, get=fetch):
     return [n for n in names if n not in cik]
 
 
+def table(names, folder=FOLDER):
+    """Every 8-K (company news) up to 2020 that carries a time of day, in New York time."""
+    read = lambda name: json.loads((folder / name).read_bytes())
+    cik, end = {x["ticker"]: x["cik_str"] for x in read("tickers.json").values()}, data.PERIODS["val"][1]
+    parts = []
+    for n in names:
+        if n not in cik: continue
+        h = read(f"CIK{cik[n]:010d}.json")["filings"]
+        for part in [h["recent"]] + [read(x["name"]) for x in h["files"] if x["filingFrom"] <= end]:
+            parts.append(pd.DataFrame({k: part[k] for k in ("form", "acceptanceDateTime", "items")}).assign(name=n))
+    t = pd.concat(parts); t = t[t.form == "8-K"]
+    t["time"] = pd.to_datetime(t.acceptanceDateTime).dt.tz_convert("America/New_York").dt.tz_localize(None)
+    t["earnings"] = [bool({"2.02", "12"} & set(x.split(","))) for x in t["items"]]     # 12 was the code until 2004
+    t = t[(t.time != t.time.dt.normalize()) & (t.time < pd.Timestamp(end) + pd.Timedelta(days=1))]
+    return t.sort_values(["name", "time"])[["name", "time", "earnings"]].reset_index(drop=True)
+
+
+def save(t):
+    np.savez(TABLE, name=t.name.to_numpy(str), time=t.time.to_numpy("datetime64[s]"), earnings=t.earnings.to_numpy(bool))
+
+
+def load():
+    if not TABLE.exists(): raise FileNotFoundError(f"{TABLE} missing. Run python -m alphalab.filings")
+    with np.load(TABLE) as z: t = pd.DataFrame({k: z[k] for k in ("name", "time", "earnings")})
+    if (t.time.dt.normalize() > data.PERIODS["val"][1]).any(): raise ValueError(f"{TABLE} extends into the holdout")
+    return t
+
+
+class Events(NamedTuple):
+    """Days x stocks, true when known by that day's close."""
+    news: np.ndarray
+    earnings: np.ndarray
+    visible: np.ndarray    # filed something in the past 365 days, so silence means no news
+
+
+def events(p, t):
+    """Put each filing on the first trading day whose 4 pm close came after it."""
+    t = t[t.name.isin(p.names)]
+    day = t.time.dt.normalize() + pd.to_timedelta((t.time.dt.hour >= 16).astype(int), unit="D")
+    t, day = t[day >= p.dates[0]], day[day >= p.dates[0]]
+    row, col = p.dates.searchsorted(day), pd.Index(p.names).get_indexer(t.name)
+    def mark(keep):
+        x = np.zeros((len(p.dates), len(p.names)), bool); keep = keep & (row < len(x))
+        x[row[keep], col[keep]] = True
+        return x
+    news = mark(np.ones(len(t), bool))
+    today = p.dates.to_numpy("datetime64[D]").astype(float)[:, None]
+    last = np.maximum.accumulate(np.where(news, today, -np.inf))
+    return Events(news, mark(t.earnings.to_numpy(bool)), today - last <= 365)
+
+
 if __name__ == "__main__":
-    unknown = download(sys.argv[1:] or data.load("stocks").names)
+    names = data.load("stocks").names
+    unknown = download(sys.argv[1:] or names)
     files = list(FOLDER.glob("CIK*.json"))
     print(f"{len(files)} files, {sum(f.stat().st_size for f in files) / 1e6:.0f} MB. Not listed by the SEC: {unknown or 'none'}")
+    if not sys.argv[1:]:
+        t = table(names); save(t)
+        print(f"{len(t)} news filings by {t.name.nunique()} stocks, {t.earnings.sum()} of them earnings, {t.time.min()} to {t.time.max()}")
