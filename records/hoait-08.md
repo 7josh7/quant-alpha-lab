@@ -57,7 +57,8 @@ fewer than the authors'. So this says our version does not work well enough, not
 
 The gold strategy goes from a Sharpe of 1.95 to 2.33 over three years. Trades last minutes and no costs are mentioned.
 The features table has 400 rows for each day, which are one day's market seen 400 times. So the model has far fewer
-separate examples than it seems.
+separate examples than it seems. The published live version also uses a date before setting it, so it stops with an
+error.
 
 ### Strategy idea: Sell each currency during its own working day
 - Source: ch. 8, Applying Corrective AI to Daily Seasonal Forex Trading

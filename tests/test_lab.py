@@ -3,7 +3,9 @@ import json, pathlib, sys, unittest
 import numpy as np, pandas as pd
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 from alphalab import backtest as bt, corrective as ca, data, signals as sg, stats
-from alphalab.registry import IDEAS, registry
+from alphalab.registry import IDEAS, LATER_IDEAS, registry
+
+EVERY_IDEA = {**IDEAS, **LATER_IDEAS}
 
 
 def fake(T=700, N=40, seed=0):
@@ -64,7 +66,7 @@ class LookAhead(unittest.TestCase):
             np.testing.assert_allclose(f(p.head(n), **kw), full[:n], atol=1e-12, err_msg=f"{f.__name__} at {n}")
 
     def test_truncation(self):
-        for idea in IDEAS.values():
+        for idea in EVERY_IDEA.values():
             self.assert_truncation(idea.signal, **idea.params)
 
     def test_truncation_catches_trading_during_fit(self):
@@ -76,7 +78,7 @@ class LookAhead(unittest.TestCase):
             self.assert_truncation(cheat)
 
     def assert_scale_invariant(self, f, **kw):
-        p, q = fake(seed=2), fake(seed=2)  # All six ideas trade S0 with this seed.
+        p, q = fake(seed=2), fake(seed=2)  # Every idea trades S0 with this seed.
         weights = f(p, **kw)
         self.assertTrue((np.abs(weights[:-1, 0]) > 0).any(), f"{f.__name__} never trades S0")
         for prices in (q.open, q.high, q.low, q.close):
@@ -85,7 +87,7 @@ class LookAhead(unittest.TestCase):
         np.testing.assert_allclose(f(q, **kw), weights, atol=1e-12, err_msg=f"{f.__name__} changed after scaling S0")
 
     def test_scaling_one_name(self):
-        for idea in IDEAS.values():
+        for idea in EVERY_IDEA.values():
             self.assert_scale_invariant(idea.signal, **idea.params)
 
     def test_scaling_catches_a_price_filter(self):
@@ -104,6 +106,30 @@ class LookAhead(unittest.TestCase):
     def test_truncation_test_can_fail(self):
         p = fake(); cheat = lambda q: np.vstack([q.close[1:], q.close[-1:]])
         self.assertFalse(np.allclose(cheat(p.head(400)), cheat(p)[:400]))
+
+
+class CalmMinusWild(unittest.TestCase):
+    def market(self, premium=0.0):
+        """60 stocks whose true betas run from 0.4 to 1.6; `premium` is extra daily return per unit of calm."""
+        p = fake(1500, 60, 5); g = np.random.default_rng(6); beta = np.linspace(.4, 1.6, 60)
+        r = beta * g.normal(0, .01, (1500, 1)) + g.normal(0, .01, (1500, 60)) + premium * (1 - beta)
+        p.close = 50 * np.exp(np.cumsum(r, 0)); p.open = np.vstack([p.close[:1], p.close[:-1]])
+        p.high, p.low = np.maximum(p.open, p.close), np.minimum(p.open, p.close)
+        return p, beta
+
+    def test_recovers_known_betas(self):
+        p, beta = self.market()
+        np.testing.assert_allclose(sg.trailing_beta(p, 1200)[-1], beta, atol=.1)
+
+    def test_sides_carry_the_same_beta_and_add_to_one(self):
+        p, beta = self.market(); w = sg.calm_minus_wild(p); w = w[np.isfinite(w).any(1)][-1]
+        self.assertAlmostEqual(np.abs(w).sum(), 1, places=9)
+        self.assertLess(abs(w @ beta), .05)
+        self.assertGreater(w[:20].min(), 0); self.assertLess(w[-20:].max(), 0)
+
+    def test_finds_a_planted_calm_premium(self):
+        run = lambda premium: stats.sharpe(bt.run(p := self.market(premium)[0], sg.calm_minus_wild(p), 0, 0).gross[300:])
+        self.assertGreater(run(.001), run(0) + 1)
 
 
 class CorrectiveAI(unittest.TestCase):
@@ -151,7 +177,7 @@ class Engine(unittest.TestCase):
         self.assertAlmostEqual(np.prod(1 + bt.run(p, dec, 0).gross), p.close[-1, 0] / p.open[1, 0], places=9)
 
     def test_no_edge_in_noise(self):
-        for name, idea in IDEAS.items():
+        for name, idea in EVERY_IDEA.items():
             s = []
             fill = idea.fill
             for seed in range(4):

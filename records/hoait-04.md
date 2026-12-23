@@ -4,6 +4,9 @@ Judged by the agent on 2026-12-23, at the user's request. The user has not revie
 
 A tour of cleaning and testing tools, all on invented data. Several examples would mislead you if copied to market data.
 
+Before you run the published programs: 21 of the 71 Python files, all in chapters 4 and 5, do not start as published. Dashes,
+spaces and quotes were turned into typographic ones. Retype those characters first.
+
 Terms used below. **Overfitting**: learning the noise of old data. **z-score**: distance from the average in standard deviations.
 **Hurst exponent**: near 0 a series is pulled back, near 0.5 it wanders, above 0.5 it trends.
 

@@ -39,7 +39,6 @@ Done when each main result is confirmed, contradicted, or marked as something yo
 - A lesson's question must stay unanswered anywhere above "Answers". If a claim would give it away, point to the lesson.
 - Try the exercise yourself, without the holdout, and put its result with the answers.
 - Leave out what the lab already does. About 12 entries is plenty; an empty type is a good result.
-- Move this unit's lines out of `BOOK_NOTES.md`.
 
 ## 5. Judge it
 

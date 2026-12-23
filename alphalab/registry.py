@@ -64,3 +64,22 @@ trade when P(profit) > 0.5. Scored from 2004 on.
 It must beat, on VAL and after costs: (a) the primary, (b) 'trade when cross-sectional dispersion is above its
 trailing 1-year median', (c) 'trade when the primary made money over the last 60 days', (d) the same model trained on
 shuffled labels. And it must itself reach val Sharpe >= 0.3 with a 90% interval for the gain that excludes 0."""
+
+
+STUDY3 = """Registered on 2026-12-23, after both books were read and the ideas ranked, before H7 ran on any real data.
+Claim: investors who cannot borrow overpay for risky stocks, so calm stocks earn more for their market risk (QT ch. 7).
+Rule: at each month end, rank the 300 most traded stocks by trailing beta to their own average. Hold the calm half long and
+the wild half short, weighted by distance from the middle rank. Size both sides to the same trailing beta, gross exposure 1.
+Trade at the next open. Costs: 5 bp each way, 50 bp a year to borrow shares, and cash interest on the net amount invested.
+It passes only if ALL hold, with the default setting and after costs:
+ 1. to 4. as in GATE; the settings tried are the 23 of Study 1 plus the 5 here.
+ 5. In dev and in val, its beta to the average liquid stock is between -0.2 and 0.2, or it is a market bet in disguise.
+ 6. The part not explained by that average has a positive mean in both dev and val.
+A pass is still only a lead until it is compared with the known factors, which needs a file we have not downloaded."""
+
+LATER_IDEAS = registry({
+ "H7_calm_minus_wild": Idea("Investors who cannot borrow overpay for risky stocks, so calm ones earn more for their risk.",
+    "stocks", s.calm_minus_wild, dict(lookback=252, universe=300), 5, "next_open",
+    [dict(lookback=126), dict(lookback=504), dict(universe=150), dict(universe=500)],
+    "hurts", "The short side misses wild firms that failed and includes wild ones that later grew into the index."),
+})

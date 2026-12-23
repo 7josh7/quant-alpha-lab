@@ -15,33 +15,58 @@ can make these intervals misleading.
 
 | Idea | Period | Days | Gross [90%] | Net [90%] | Why it failed |
 |---|---|---:|---:|---:|---|
-| H1 ETF trend, 12 months | dev | 1883 | 0.59 [-0.01, 1.19] | 0.56 [-0.04, 1.16] | Stopped working after 2015 |
+| H1 ETF trend, 12 months | dev | 1883 | 0.59 [-0.01, 1.19] | 0.56 [-0.04, 1.16] | Negative net Sharpe in val |
 | | val | 1259 | -0.12 [-0.86, 0.61] | -0.18 [-0.91, 0.56] | |
-| H2 one-day stock reversal | dev | 3745 | 0.93 [0.51, 1.36] | -1.05 [-1.48, -0.62] | Breaks even at 2.4 bp |
+| H2 one-day stock reversal | dev | 3745 | 0.93 [0.51, 1.36] | -1.05 [-1.47, -0.62] | Breaks even at 2.4 bp in dev |
 | | val | 1259 | 0.72 [-0.02, 1.45] | -1.34 [-2.08, -0.60] | |
-| H3 five-day stock reversal | dev | 3745 | 1.05 [0.62, 1.47] | 0.38 [-0.04, 0.81] | Breaks even near 8 bp in dev, less in val |
+| H3 five-day stock reversal | dev | 3745 | 1.05 [0.63, 1.48] | 0.39 [-0.04, 0.82] | Breaks even at 8.4 bp in dev, less in val |
 | | val | 1259 | 0.69 [-0.05, 1.43] | 0.09 [-0.65, 0.83] | |
-| H4 fade opening gaps | dev | 3745 | 3.05 [2.62, 3.48] | 2.07 [1.64, 2.50] | Decay, costs and uncertain fills |
+| H4 fade opening gaps | dev | 3745 | 3.08 [2.65, 3.51] | 2.09 [1.66, 2.52] | Decay, costs and uncertain fills |
 | | val | 1259 | 1.25 [0.51, 1.99] | 0.12 [-0.62, 0.86] | |
-| H5 12-1 stock momentum | dev | 3745 | 0.06 [-0.37, 0.49] | 0.00 [-0.43, 0.43] | No edge in this universe |
+| H5 12-1 stock momentum | dev | 3745 | 0.06 [-0.36, 0.49] | 0.00 [-0.42, 0.43] | No edge in this universe |
 | | val | 1259 | -0.21 [-0.94, 0.53] | -0.27 [-1.00, 0.47] | |
-| H6 drift after big moves | dev | 3745 | 0.00 [-0.43, 0.43] | -0.34 [-0.77, 0.09] | No edge |
+| H6 drift after big moves | dev | 3745 | -0.03 [-0.46, 0.40] | -0.37 [-0.80, 0.06] | No edge |
 | | val | 1259 | -0.46 [-1.20, 0.28] | -0.78 [-1.51, -0.04] | |
 
 Periods: dev = through 2015, val = 2016-2020, holdout = 2021 on. **The holdout has never been opened.**
 
-**Corrective AI (HOAIT ch. 8) failed its test too.** Over the same 1259 val days, H4 rose from 0.12 [-0.62, 0.86]
-to 0.73 [-0.00, 1.47]. The 90% interval for the gain is -0.18 to +1.45. One of five copies trained on shuffled
-labels scored higher at 0.88 [0.14, 1.62]. A one-line rule also did better. Trading only when stocks were more
-spread out than usual scored 0.83 [0.09, 1.56], with a gain interval of +0.25 to +1.18. H3 rose only from
-0.09 [-0.65, 0.83] to 0.16 [-0.58, 0.90]. These model scores move by up to about 0.3 between scikit-learn
-versions, which is itself a warning.
+### Corrective AI (HOAIT ch. 8)
 
-**The best lead is H4 plus that one-line rule**, and it is only a lead:
-- The rule was chosen after seeing val, so val can no longer confirm it.
-- H4 holds about 7 names a day with some 20% in the largest one.
-- Its profit leans on trades filled at the day's low or high. Such trades win by construction, so this does not prove
-  the data is bad, but Yahoo opening prices cannot show we would have got those fills.
+**Corrective AI failed its test.** On H4, it beat all five copies trained on shuffled answers.
+The dispersion rule still scored slightly higher. It trades only when stock returns are more spread out than usual.
+For both H3 and H4, the 90% interval for the AI's gain includes zero.
+
+All [scores](results/study2.txt) cover the same 1259 val days. Each gain is relative to the idea traded on its own.
+
+| Idea | Val net Sharpe [90%] | 90% interval for gain |
+|---|---:|---:|
+| H3 alone | 0.09 [-0.65, 0.83] | n/a |
+| H3 with AI | 0.13 [-0.61, 0.86] | -0.43 to +0.57 |
+| H4 alone | 0.12 [-0.62, 0.86] | n/a |
+| H4 with AI | 0.80 [0.07, 1.54] | -0.19 to +1.59 |
+| H4 with the best shuffled copy (`shuffle0`) | 0.60 [-0.13, 1.34] | -0.08 to +1.03 |
+| H4 with the dispersion rule | 0.83 [0.09, 1.56] | +0.25 to +1.18 |
+
+Removing one duplicate stock out of 503 moved val net Sharpe by up to 0.56[^shuffle] for models trained on
+shuffled answers, so we treat differences that size between models as noise.
+These model scores move by up to about 0.3 between scikit-learn versions, which is itself a warning.
+
+[^shuffle]: H4 `shuffle3` fell from 0.35 to -0.21 in [the printed results](results/study2.txt).
+    The [unrounded scores](results/study2.json) differ by 0.555.
+
+### H4 opening gaps
+
+**H4 with the dispersion rule is still our best lead.** We chose the rule after seeing val, so val cannot confirm it.
+H4 alone concentrates its bets in a few stocks. The table shows the range of [yearly medians](results/diagnose_gap.txt).
+
+| Period | Stocks held per day | Largest position |
+|---|---:|---:|
+| dev | 5 to 10 | 18% to 25% |
+| val | 5 to 7 | 16% to 26% |
+
+Much of H4's profit comes from buying at the day's low or selling short at the high.
+Those trades win by construction. That alone does not prove the data is bad.
+Yahoo opening prices cannot tell us whether we could have traded at those prices.
 
 ## What the averages hide
 
@@ -51,10 +76,10 @@ net return is positive. Days under water count consecutive closes below the prev
 
 | Idea | Months up | Longest under water (trading days) | Val gross long / short per year | Val capital, median / 5th percentile ($M) |
 |---|---:|---:|---:|---:|
-| H1 | 53.3% | 738 | 1.72% / -2.43% | — |
+| H1 | 53.3% | 738 | 1.72% / -2.43% | n/a |
 | H2 | 26.8% | 4,945 | 13.32% / -6.85% | 48.78 / 24.31 |
 | H3 | 50.2% | 2,280 | 9.03% / -4.59% | 379.75 / 252.99 |
-| H4 | 62.3% | 1,308 | -2.21% / 24.80% | 7.60 / 2.47 |
+| H4 | 63.2% | 1,308 | -2.21% / 24.80% | 7.60 / 2.47 |
 | H5 | 53.1% | 3,140 | 8.76% / -10.63% | 137.35 / 97.80 |
 | H6 | 43.9% | 4,854 | 5.17% / -8.19% | 103.32 / 50.59 |
 
@@ -63,12 +88,13 @@ On stock order days, capital is the amount at which any order first reaches 1% o
 dollar volume over the previous 20 trading days. H4 counts entries only.
 
 ## What flatters these numbers
-- The stock file holds only companies in the S&P 500 in 2025. Equal-weighting them earns 17.2% a year for 2007-2020;
-  the real index fund earned 10.7%. Part of that is equal weighting, much of it is hindsight.
+- The stock file holds only companies in the S&P 500 in 2025. From June 2007 to December 2020, an equally weighted
+  portfolio of those stocks earned 17.2% a year. The index fund earned 10.7%. Both weighting and hindsight matter.
 - "Liquid" is measured at the time, but membership of the file is not.
+- Before 3 April 2014, GOOG duplicates GOOGL in the stock file, so we keep only GOOGL for those dates.
 - H4 assumes you see the opening price and still trade at it.
-- The deflated-Sharpe hurdle (1.90) is harsh here because the ideas differ so much in cost. Every idea also fails a
-  plain dev or val threshold, so no verdict depends on it.
+- The deflated-Sharpe hurdle is 1.92. That is the best Sharpe we expect from luck alone across 23 settings.
+  Trading costs vary widely across ideas. Every idea also fails a dev or val threshold, so the hurdle changes no verdict.
 - The author of the code (an AI model) knows market history after 2020. Only paper trading is truly out of sample.
 
 ### Which way does 2025 membership push each result?
@@ -77,23 +103,23 @@ We miss companies that failed, were bought or shrank out of the index. We also i
 before they grew into it, if they were liquid enough. These are judgments about the likely effect on both
 sides of each trade (QT ch. 3, Example 3.3). We cannot measure it from this file.
 
-- **H1 ETF trend — little.** Both sides trade funds. The choice of funds can still reflect hindsight.
-- **H2 one-day reversal — flatters.** The biggest daily drops get the biggest long bets. Avoiding collapses
+- **H1 ETF trend (little).** Both sides trade funds. The choice of funds can still reflect hindsight.
+- **H2 one-day reversal (flatters).** The biggest daily drops get the biggest long bets. Avoiding collapses
   likely saves more than shorts lose on rising future members.
-- **H3 five-day reversal — flatters.** Overlapping bets can keep buying a failing firm. Skipping those losses
+- **H3 five-day reversal (flatters).** Overlapping bets can keep buying a failing firm. Skipping those losses
   likely matters more than shorting future members as they rise.
-- **H4 gap reversal — either.** After a gap down, longs avoid some failing firms that keep falling. After a gap
+- **H4 gap reversal (either).** After a gap down, longs avoid some failing firms that keep falling. After a gap
   up, shorts can lose on future members that keep rising. Both trades end at the close.
-- **H5 momentum — hurts.** Some of the past year's losers keep falling until they leave the index. Missing those
+- **H5 momentum (hurts).** Some of the past year's losers keep falling until they leave the index. Missing those
   profitable shorts likely costs more than longs gain from holding future members.
-- **H6 shock drift — either.** Longs can benefit when good news lifts future members further. Shorts miss
+- **H6 shock drift (either).** Longs can benefit when good news lifts future members further. Shorts miss
   continued falls after bad news at companies that drop out.
 
 ## Set up and run
 The environment lives in `.venv` (Python 3.12, from Anaconda). It does not touch your other environments.
 
     .venv\Scripts\activate                     # PowerShell; do this first in every new terminal
-    python -m pytest -n 4 tests                # 88 tests, including look-ahead tests
+    python -m pytest -n 4 tests                # 90 tests, including look-ahead tests
     python study1.py                           # the six ideas
     .venv/Scripts/python.exe profile_ideas.py  # rebuild results/profile.txt
     python study2.py                           # corrective AI
@@ -113,7 +139,7 @@ QuantConnect account, which you create yourself.
 Read in this order: `registry.py`, `backtest.py`, `signals.py`, `stats.py`, `corrective.py`.
 
 ## Work through it with the books
-Start with `records/`; older notes on HOAIT are still in `BOOK_NOTES.md`. Do the exercise before moving on. Each needs a few lines of code.
+Start with `records/`, which covers both books. Do the exercise before moving on. Each needs a few lines of code.
 
 | Step | Read | Look at | Exercise |
 |---|---|---|---|

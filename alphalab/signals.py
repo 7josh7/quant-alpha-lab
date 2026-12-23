@@ -1,4 +1,5 @@
-"""The six ideas. Each function turns a Panel into decision weights. Gross exposure is about 1 (0.5 long, 0.5 short)."""
+"""The ideas. Each function turns a Panel into decision weights. Gross exposure is about 1; H1-H6 are about half long,
+half short, H7 holds more of its calm side so that both sides carry the same market risk."""
 from __future__ import annotations
 import numpy as np, pandas as pd
 from .backtest import close_returns
@@ -82,3 +83,24 @@ def shock_drift(p, sigmas=3.0, hold=20, volume_mult=2.0, universe=300):
     w = w - np.where(ok, w.sum(1, keepdims=True) / np.maximum(ok.sum(1, keepdims=True), 1), 0)   # hedge the net
     g = np.abs(w).sum(1, keepdims=True)
     return w / np.maximum(g, 1.0)
+
+def trailing_beta(p, lookback=252, universe=300):
+    """Each stock's beta to the average liquid stock, over the last `lookback` days (at least 80% of them present)."""
+    r = close_returns(p); was_liquid = _lag(liquid(p, universe).astype(float)) == 1
+    m = np.nanmean(np.where(was_liquid, r, np.nan), axis=1, keepdims=True)
+    both = np.isfinite(r) & np.isfinite(m)
+    x, y = np.where(both, m, np.nan), np.where(both, r, np.nan)
+    mean = lambda z: _roll(z, lookback, "mean", int(.8 * lookback))
+    var = mean(x * x) - mean(x) ** 2
+    return np.divide(mean(x * y) - mean(x) * mean(y), var, out=np.full_like(r, np.nan), where=var > 1e-12)
+
+def calm_minus_wild(p, lookback=252, universe=300):
+    """H7. Long the low-beta half, short the high-beta half, by rank; each side sized to the same beta; monthly."""
+    beta = np.where(liquid(p, universe), trailing_beta(p, lookback, universe), np.nan)
+    rank = pd.DataFrame(beta).rank(axis=1).to_numpy()
+    k = np.nan_to_num(rank - np.nanmean(rank, axis=1, keepdims=True))
+    side = lambda s: np.divide(s, s.sum(1, keepdims=True), out=np.zeros_like(s), where=s.sum(1, keepdims=True) > 0)
+    long, short = side(np.maximum(-k, 0)), side(np.maximum(k, 0))
+    risk = lambda s: np.maximum(np.nansum(s * beta, axis=1, keepdims=True), .1)   # floor keeps the sizes sensible
+    a, b = risk(long), risk(short)
+    return _only_on((b * long - a * short) / (a + b), _month_end(p.dates))
