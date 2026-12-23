@@ -6,7 +6,7 @@ Educational research on historical data. Nothing here is a recommendation to tra
 
 ## Where it stands: no tradable alpha found yet
 
-Seven ideas and 28 settings were written down before testing (`alphalab/registry.py`). None passed.
+Nine ideas and 37 settings were written down before testing (`alphalab/registry.py`). None passed.
 [The final review](docs/final-review.md) ranks the ideas from both books and says what comes next.
 Sharpe ratios below are annual, after costs of 5 bp one-way for stocks and 3 bp for ETFs unless marked gross.
 Break-even is the one-way trading cost the idea can cover after paying to borrow shares.
@@ -32,8 +32,26 @@ can make these intervals misleading.
 | | val | 1259 | -0.46 [-1.20, 0.28] | -0.78 [-1.51, -0.04] | |
 | H7 calm minus wild stocks | dev | 3745 | 0.29 [-0.13, 0.72] | 0.26 [-0.17, 0.68] | Too weak, and only the market in val |
 | | val | 1259 | 0.14 [-0.60, 0.87] | 0.10 [-0.63, 0.84] | |
+| H8 fade moves without news | dev | 3021 | 1.30 [0.82, 1.77] | 0.56 [0.08, 1.03] | Breaks even at 6.5 bp in val; only 5 days works |
+| | val | 1259 | 0.84 [0.10, 1.57] | 0.19 [-0.55, 0.92] | |
+| H9 follow earnings-day moves | dev | 3021 | 0.76 [0.29, 1.24] | 0.23 [-0.24, 0.71] | Breaks even at 4.8 bp in val |
+| | val | 1259 | 0.67 [-0.07, 1.41] | -0.02 [-0.75, 0.72] | |
 
-Periods: dev = through 2015, val = 2016-2020, holdout = 2021 on. **The holdout has never been opened.**
+Periods: dev = through 2015 (H8 and H9: from 2004), val = 2016-2020, holdout = 2021 on. **The holdout has never been opened.**
+
+### News (study 4)
+
+**Knowing the news helps, but not enough to pay the costs.** We matched [each company filing](alphalab/filings.py) to its trading
+day and compared [moves of similar size](results/study4.txt), before costs:
+
+| Profit per move, over the average stock | dev | val |
+|---|---:|---:|
+| Bet against a 5-day move without news, 5 days | +8.7 bp | +6.8 bp |
+| The same when the company had filed news | +1.9 bp | +3.1 bp |
+| Follow a big move on an earnings day, 40 days | +37.0 bp | +17.8 bp |
+| Follow an equally big move on any other day | -12.5 bp | -43.5 bp |
+
+Both ideas beat their comparison in both periods. These averages have no ranges yet, so do not lean on their exact size.
 
 ### Corrective AI (HOAIT ch. 8)
 
@@ -190,8 +208,8 @@ Copy the layout from `records/sample/sample.md`, an invented record that shows e
   computer.
 
 ## Next studies (not started)
-Two ideas are next: fade only the moves that had no news (#29), and drift after earnings news (#32). Both need the time each
-company filing became public. H4 with the dispersion rule waits for official opening-auction prices with delisted
+None of the three ideas picked in the final review passed, and nothing else is ready to test. Every idea on val makes the next
+result there less convincing. Failed companies and smaller stocks are missing, and that data costs money, so the user decides. H4 with the dispersion rule waits for official opening-auction prices with delisted
 companies included.
 
 An idea that passes dev and val is first rebuilt by a second builder from its written rule. Then the user decides whether to

@@ -5,7 +5,7 @@ Ideas are ranked by the rules in [ranking-ideas.md](ranking-ideas.md), which wer
 
 ## Where we stand
 
-No idea has passed. Seven have been registered and tested, with 28 settings. The data from 2021 on is still unopened.
+No idea has passed. Nine have been registered and tested, with 37 settings. The data from 2021 on is still unopened.
 
 Two more were tried on dev while reading, without being registered first, which breaks our own rule: "Buy what fell for no shared
 reason" with 9 settings, and "Stocks when calm, bonds when wild" with 5. Neither was run on val. If either is ever
@@ -18,8 +18,8 @@ Points are 0 to 2 per question. The first three count double, so the most possib
 | Idea | Reason | File's push | Fresh evidence | New to us | Simple | Total | Next step |
 |---|---:|---:|---:|---:|---:|---:|---|
 | Own the calm stocks, short the wild ones ([record](../records/qt-07.md)) | 2 | 2 | 2 | 2 | 2 | **16** | Tested as study 3: failed |
-| Fade only the moves that had no news ([record](../records/qt-03.md)) | 2 | 0 | 1 | 1 | 2 | **9** | Needs filing times |
-| Drift after earnings news ([record](../records/qt-07.md)) | 1 | 1 | 1 | 1 | 2 | **9** | Needs filing times |
+| Fade only the moves that had no news ([record](../records/qt-03.md)) | 2 | 0 | 1 | 1 | 2 | **9** | Tested in study 4: failed |
+| Drift after earnings news ([record](../records/qt-07.md)) | 1 | 1 | 1 | 1 | 2 | **9** | Tested in study 4: failed |
 | Buy what fell for no shared reason ([record](../records/hoait-06-ex11-15.md)) | 2 | 0 | 1 | 0 | 1 | **7** | Not in the first three |
 
 **Picked, in this order:**
@@ -48,6 +48,18 @@ Calm stocks did a little better than wild ones, too little to trade. After costs
 
 Our file has no failed companies, which works against this idea, and the ranges are wide. So the study shows no edge we can
 use. It does not prove that the effect is absent.
+
+## What study 4 found
+
+Both news ideas failed, and both causes look real. After costs, fading quiet moves made a Sharpe of 0.56 [0.08, 1.03] in dev and
+0.19 [-0.55, 0.92] in val. Following earnings-day moves made 0.23 [-0.24, 0.71] and -0.02 [-0.75, 0.72].
+
+News did what the ideas say. In both periods, quiet moves came back more than moves of similar size with news, and moves on
+earnings days went on while equally large moves on other days turned around. But in val the profit covers trading costs of
+only 6.5 bp and 4.8 bp each way, and we assume 5 bp. The quiet idea also worked only with its 5-day setting, not with 10 or 20.
+
+No setting may be changed now to rescue either idea: we have seen val. What could change the answer is cheaper trading or data
+on smaller stocks, where fewer people compete. Smaller stocks also cost more to trade.
 
 ## Decisions that were waiting
 
