@@ -11,8 +11,8 @@ pushed it down and buyers are paid for stepping in. A drop with news should not 
 The chapter only says that some traders leave out stocks driven by news, such as drug makers and merger targets. The cause
 is my addition.
 
-Tested on 2026-12-23 in study 4 (H8). It failed: Sharpe 0.56 in dev and 0.19 in val, after costs. The filter helped in both
-periods, but not enough.
+Tested on 2026-12-23 in study 4 (H8). It failed. After costs the Sharpe was 0.56 [0.08, 1.03] in dev (3021 days) and
+0.19 [-0.55, 0.92] in val (1259 days). The filter clearly helped in dev; in val the gain could be chance.
 
 - Source: QT ch. 3, Strategy Refinement ([record](../qt-03.md))
 - Helps with: strategy
@@ -43,8 +43,8 @@ A surprise in earnings leads to a further move in the same direction over the ne
 slowly and large funds spread their orders over many days. H6 could not tell earnings from other news. The surprise can
 be measured by the price move on the day itself, so no analyst forecasts are needed.
 
-Tested on 2026-12-23 in study 4 (H9). It failed: Sharpe 0.23 in dev and -0.02 in val, after costs. The drift was there before
-costs, and only after earnings days.
+Tested on 2026-12-23 in study 4 (H9). It failed. After costs the Sharpe was 0.23 [-0.24, 0.71] in dev (3021 days)
+and -0.02 [-0.75, 0.72] in val (1259 days). Before costs, moves on earnings days earned clearly more than other big moves.
 
 - Source: QT ch. 7, Mean-Reverting versus Momentum Strategies; ch. 2 says it was the author's first strategy ([record](../qt-07.md))
 - Helps with: strategy

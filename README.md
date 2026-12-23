@@ -32,7 +32,7 @@ can make these intervals misleading.
 | | val | 1259 | -0.46 [-1.20, 0.28] | -0.78 [-1.51, -0.04] | |
 | H7 calm minus wild stocks | dev | 3745 | 0.29 [-0.13, 0.72] | 0.26 [-0.17, 0.68] | Too weak, and only the market in val |
 | | val | 1259 | 0.14 [-0.60, 0.87] | 0.10 [-0.63, 0.84] | |
-| H8 fade moves without news | dev | 3021 | 1.30 [0.82, 1.77] | 0.56 [0.08, 1.03] | Breaks even at 6.5 bp in val; only 5 days works |
+| H8 fade moves without news | dev | 3021 | 1.30 [0.82, 1.77] | 0.56 [0.08, 1.03] | Too weak in val; settings of 10 and 20 days make little or lose |
 | | val | 1259 | 0.84 [0.10, 1.57] | 0.19 [-0.55, 0.92] | |
 | H9 follow earnings-day moves | dev | 3021 | 0.76 [0.29, 1.24] | 0.23 [-0.24, 0.71] | Breaks even at 4.8 bp in val |
 | | val | 1259 | 0.67 [-0.07, 1.41] | -0.02 [-0.75, 0.72] | |
@@ -41,17 +41,20 @@ Periods: dev = through 2015 (H8 and H9: from 2004), val = 2016-2020, holdout = 2
 
 ### News (study 4)
 
-**Knowing the news helps, but not enough to pay the costs.** We matched [each company filing](alphalab/filings.py) to its trading
-day and compared [moves of similar size](results/study4.txt), before costs:
+**Knowing the news helped, but neither idea passed.** We matched [each company filing](alphalab/filings.py) to its trading day and
+compared moves in the same [size classes](results/study4.txt), before costs:
 
-| Profit per move, over the average stock | dev | val |
+| Average profit per move, over the average stock | dev | val |
 |---|---:|---:|
-| Bet against a 5-day move without news, 5 days | +8.7 bp | +6.8 bp |
-| The same when the company had filed news | +1.9 bp | +3.1 bp |
-| Follow a big move on an earnings day, 40 days | +37.0 bp | +17.8 bp |
-| Follow an equally big move on any other day | -12.5 bp | -43.5 bp |
+| Bet against a 5-day move without news, 5 days | +9.6 bp | +7.0 bp |
+| Bet against a 5-day move with news, 5 days | +2.9 bp | +3.8 bp |
+| Difference [90%] | +6.7 [+3.9, +10.0] | +3.2 [-1.3, +7.3] |
+| Follow a big move on an earnings day, 40 days | +37.9 bp | +19.1 bp |
+| Follow a big move on any other day, 40 days | -10.7 bp | -40.7 bp |
+| Difference [90%] | +48.6 [+17.9, +76.8] | +59.8 [+19.7, +106.8] |
 
-Both ideas beat their comparison in both periods. These averages have no ranges yet, so do not lean on their exact size.
+Earnings days differ clearly from other days in both periods. Quiet moves differ clearly from moves with news only in dev.
+H8 did cover its costs in val, but its Sharpe was too low and too uncertain.
 
 ### Corrective AI (HOAIT ch. 8)
 
@@ -119,7 +122,7 @@ dollar volume over the previous 20 trading days. H4 counts entries only.
 - Before 3 April 2014, GOOG duplicates GOOGL in the stock file, so we keep only GOOGL for those dates.
 - H4 assumes you see the opening price and still trade at it.
 - The deflated-Sharpe hurdle is 1.92 in Study 1. That is the best Sharpe we expect from luck alone across 23 settings.
-  In Study 3 it is 1.81 across 28.
+  In Study 3 it is 1.81 across 28. In Study 4 it is 2.00 for H8 and 1.97 for H9, across 71 tries.
   Trading costs vary widely across ideas. Every idea also fails a dev or val threshold, so the hurdle changes no verdict.
 - The author of the code (an AI model) knows market history after 2020. Only paper trading is truly out of sample.
 

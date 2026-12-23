@@ -51,15 +51,21 @@ use. It does not prove that the effect is absent.
 
 ## What study 4 found
 
-Both news ideas failed, and both causes look real. After costs, fading quiet moves made a Sharpe of 0.56 [0.08, 1.03] in dev and
-0.19 [-0.55, 0.92] in val. Following earnings-day moves made 0.23 [-0.24, 0.71] and -0.02 [-0.75, 0.72].
+Both news ideas failed. After costs, fading quiet moves made a Sharpe of 0.56 [0.08, 1.03] over 3021 days of dev and 0.19
+[-0.55, 0.92] over 1259 days of val. Following earnings-day moves made 0.23 [-0.24, 0.71] and -0.02 [-0.75, 0.72].
 
-News did what the ideas say. In both periods, quiet moves came back more than moves of similar size with news, and moves on
-earnings days went on while equally large moves on other days turned around. But in val the profit covers trading costs of
-only 6.5 bp and 4.8 bp each way, and we assume 5 bp. The quiet idea also worked only with its 5-day setting, not with 10 or 20.
+**The quiet idea (H8)** covered its costs: it breaks even at 6.5 bp each way in val, and we charge 5. But the Sharpe in val is too
+low, and two of its three other settings make little or lose. Quiet moves came back by 6.7 bp [3.9, 10.0] more than similar moves
+with news in dev. In val the difference was 3.2 bp [-1.3, 7.3], which could be chance. Moves with news came back a little too,
+which the idea did not expect.
 
-No setting may be changed now to rescue either idea: we have seen val. What could change the answer is cheaper trading or data
-on smaller stocks, where fewer people compete. Smaller stocks also cost more to trade.
+**The earnings idea (H9)** did not cover its costs in val, where it breaks even at 4.8 bp. Its cause has better support: moves on
+earnings days earned 49 bp [18, 77] more than other big moves in dev and 60 bp [20, 107] more in val. Part of that gap comes from
+the other moves turning around, not from the drift itself.
+
+The comparison matches moves by size class, not by day or number. No setting may be changed now to rescue either idea, since we
+have seen val. Cheaper trading alone would not be enough: before all costs the Sharpes are at most 1.30, and the luck hurdle
+asks for about 2.4. A fairer test of the drift needs smaller stocks and failed companies, which our file lacks.
 
 ## Decisions that were waiting
 

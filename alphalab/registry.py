@@ -117,6 +117,13 @@ the list for new data, and the holdout stays closed.
 Known weakness: a press release can come out up to four business days before its 8-K. So some quiet moves had news, and H9 can
 follow the wrong day. Both ideas refine ones whose val result we had seen, so val is weaker evidence than for a new idea."""
 STUDY4_TRIES = 71
+STUDY4_NOTES = """2026-12-23, written after the result. No rule, setting or pass mark changed.
+The first run scored mark 6 wrongly: it sold at the close one night before the backtest does, and it scored some moves of late 2015
+with prices of 2016. The second run sells at the same open as the backtest and leaves out moves still held when a period ends.
+It also gives the 90% range of the difference, which mark 6 does not use.
+Mark 6 is a sum of its own, so the log does not see its two comparisons. They are in the 12.
+A usual 5-day move is the standard deviation of the last 60 daily moves, those five included, times the root of 5, as in H3.
+Moves in mark 6 are matched only by size class, not by day or by number."""
 
 NEWS_IDEAS = registry({
  "H8_quiet_reversal": Idea("A move without company news was made by someone in a hurry, so it partly comes back.",
