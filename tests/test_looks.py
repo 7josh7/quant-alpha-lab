@@ -8,7 +8,7 @@ from alphalab import backtest as bt, data, looks
 def prices(tmp_path, monkeypatch):
     """Made-up prices saved where the real ones would be."""
     monkeypatch.setattr(data, "CACHE", tmp_path)
-    monkeypatch.setattr(sys, "argv", [r"C:\Users\someone\secret\try_it.py"])
+    monkeypatch.setattr(sys, "argv", [str(tmp_path / "secret" / "try_it.py")])
     np.savez(tmp_path / "etfs_visible.npz", dates=pd.bdate_range("2015-01-05", periods=3).values, names=["A", "B"],
              cash=np.zeros(3), close=[[10., 10.], [11., 10.], [11., 12.]])
 

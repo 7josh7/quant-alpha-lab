@@ -27,7 +27,7 @@ If the user is working through a lesson, let them try before giving its answer.
 2. Build it in slices: one failing test, the code that passes it, then the next (the `tdd` skill). Codex may build.
 3. Run the full tests.
 4. Review the diff against the ticket and the project's rules (the `code-review` skill), then fix what is confirmed.
-5. Commit, push, and close the ticket with a comment.
+5. Commit and push. When GitHub's run of the tests has passed, close the ticket with a comment.
 
 The ticket is done when that comment shows the failing line of each test, every review finding with what became of it, and
 every result that moved. A skipped step is named there with its reason, and the user is told.
