@@ -129,7 +129,8 @@ sides of each trade (QT ch. 3, Example 3.3). We cannot measure it from this file
 The environment lives in `.venv` (Python 3.12, from Anaconda). It does not touch your other environments.
 
     .venv\Scripts\activate                     # PowerShell; do this first in every new terminal
-    python -m pytest -n 4 tests                # 106 tests, including look-ahead tests
+    python -m pytest -n 4 tests                # all tests, including look-ahead tests
+    git config core.hooksPath .githooks        # once: run the tests and the record check before every push
     python study1.py                           # the six ideas
     .venv/Scripts/python.exe profile_ideas.py  # rebuild results/profile.txt
     python study2.py                           # corrective AI
