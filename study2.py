@@ -17,6 +17,12 @@ def overlay(p, name, on):
     return bt.run(p, w * on[:, None], idea.bps, fill=idea.fill)
 
 
+def auc_pairs(dates, net, prob, period):
+    """Score each forecast in the period of the return it predicts."""
+    m = data.mask(dates[1:], period) & np.isfinite(prob[:-1])
+    return net[1:][m] > 0, prob[:-1][m]
+
+
 def job(name, rule):
     warnings.filterwarnings("ignore")
     p = data.load("stocks"); base = overlay(p, name, np.ones(len(p.dates)))
@@ -29,8 +35,7 @@ def job(name, rule):
         prob = ca.walk_forward(p.dates, X, base.net, shuffle_seed=None if rule == "ai" else int(rule[7:]))
         on = prob > .5
         from sklearn.metrics import roc_auc_score
-        y = np.append(base.net[1:] > 0, False)
-        auc = {per: roc_auc_score(y[m], prob[m]) for per in ("dev", "val") for m in [data.mask(p.dates, per) & np.isfinite(prob) & (np.arange(len(y)) < len(y) - 1)]}
+        auc = {per: roc_auc_score(*auc_pairs(p.dates, base.net, prob, per)) for per in ("dev", "val")}
     on = np.asarray(on, float)
     return overlay(p, name, on).net, on, auc
 

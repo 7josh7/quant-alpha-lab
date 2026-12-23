@@ -18,6 +18,7 @@ class Result:
     sides: np.ndarray | None = None  # daily gross contributions, long then short
     orders: np.ndarray | None = None  # absolute weight changes, entry only for intraday trades
     traded: np.ndarray | None = None  # value traded / previous close capital
+    borrow: np.ndarray | None = None  # daily stock-borrow fee / capital
 
 
 def _sides(w, returns):
@@ -55,6 +56,7 @@ def run(p, decision, cost_bps, borrow_bps=50.0, fill="next_open", excess=False) 
     sides = np.zeros((T, 2))
     orders = np.zeros((T, N))
     traded = np.zeros(T)
+    borrow = np.zeros(T)
     gross, cost, turn, W = np.zeros(T), np.zeros(T), np.zeros(T), np.zeros((T, N))
     for t in range(1, T):
         if fill == "next_close":
@@ -77,8 +79,9 @@ def run(p, decision, cost_bps, borrow_bps=50.0, fill="next_open", excess=False) 
         h = h * (1 + after[t]) / (1 + r2)
         gross[t] = (1 + r1) * (1 + r2) - 1 - (p.cash[t] * W[t].sum() if excess else 0.0)
         traded[t] = turn[t] * (1 + r1)
-        cost[t] = traded[t] * cost_bps / 1e4 + np.maximum(-W[t], 0).sum() * borrow_bps / 1e4 / 252
-    return Result(p.dates, gross, gross - cost, turn, W, sides, orders, traded)
+        borrow[t] = np.maximum(-W[t], 0).sum() * borrow_bps / 1e4 / 252
+        cost[t] = traded[t] * cost_bps / 1e4 + borrow[t]
+    return Result(p.dates, gross, gross - cost, turn, W, sides, orders, traded, borrow)
 
 
 def run_open_to_close(p, w_open, cost_bps) -> Result:
@@ -91,4 +94,5 @@ def run_open_to_close(p, w_open, cost_bps) -> Result:
     orders = np.abs(w)
     turn = 2 * orders.sum(1)
     traded = (orders * (2 + intraday)).sum(1)
-    return Result(p.dates, gross, gross - traded * cost_bps / 1e4, turn, w, _sides(w, intraday), orders, traded)
+    return Result(p.dates, gross, gross - traded * cost_bps / 1e4, turn, w, _sides(w, intraday),
+                  orders, traded, np.zeros_like(gross))

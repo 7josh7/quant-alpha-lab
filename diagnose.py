@@ -4,7 +4,7 @@ import numpy as np, pandas as pd
 from alphalab import backtest as bt, data, signals as sg, stats
 warnings.filterwarnings("ignore")
 p = data.load("stocks"); yrs = np.asarray(p.dates.year)
-g = bt.run_open_to_close(p, sg.gap_reversal(p), 0); r5 = bt.run(p, sg.reversal_multi(p), 0, 0)
+g = bt.run_open_to_close(p, sg.gap_reversal(p), 0); r5 = bt.run(p, sg.reversal_multi(p), 0)
 on, idy = map(np.nan_to_num, bt.legs(p)); w = g.weights
 print("GAP FADE, bp per day before costs / share of opens equal to the previous close or to the day's low/high")
 same = np.isfinite(p.open) & (p.open == np.vstack([p.open[:1], p.close[:-1]])); ext = np.isfinite(p.open) & ((p.open == p.high) | (p.open == p.low)); n = np.isfinite(p.open)
@@ -21,7 +21,7 @@ dev, val = (data.mask(p.dates, k) & (np.arange(len(yrs)) >= 280) for k in ("dev"
 print(f"cost bp  idea     dev ({dev.sum()} days)       val ({val.sum()} days)")
 for c in (0, 1, 2, 3, 5, 10):
     for name, x in (("gap", g), ("rev5", r5)):
-        net = x.gross - x.traded * c / 1e4
+        net = x.gross - (x.traded * c / 1e4 + x.borrow)
         print(f"{c:7}  {name:4}{stats.sharpe_text(net[dev]):>22}{stats.sharpe_text(net[val]):>22}")
 e = data.load("etfs"); iv = pd.Series(bt.close_returns(e)[:, e.names.index("IVV")], e.dates)
 ew = pd.Series(np.nanmean(bt.close_returns(p), 1), p.dates); j = pd.concat([ew, iv], axis=1).dropna()

@@ -1,6 +1,6 @@
 """Profile the default settings on the same scored days as Study 1."""
 from alphalab import data, profile, stats
-from alphalab.registry import IDEAS
+from alphalab.registry import IDEAS, LATER_IDEAS
 from study1 import simulate, start
 
 
@@ -17,8 +17,8 @@ def period_row(name, period, r, mask, daily):
 def report():
     panels = {kind: data.load(kind) for kind in ("etfs", "stocks")}
     periods = [
-        "Study 1 defaults after warm-up. Gross returns are daily means x 252, rounded separately.",
-        "H1 charges cash to longs and credits shorts on positions held during the day.",
+        "Study 1 and 3 defaults after warm-up. Gross returns are daily means x 252, rounded separately.",
+        "H1 and H7 charge cash to longs and credit shorts on positions held during the day.",
         "Capital ($M) on order days when the first stock reaches 1% of its prior 20-day mean",
         "dollar volume. Orders use drifted weights. H4 counts entries only.",
         "",
@@ -27,9 +27,9 @@ def report():
     history = ["Net over dev and val together, including unfinished drawdowns.",
                f"{'Idea':19}{'Months up':>10}{'Longest under water (days)':>30}"]
     years = {}
-    for name, idea in IDEAS.items():
+    for name, idea in {**IDEAS, **LATER_IDEAS}.items():
         p = panels[idea.kind]
-        r = simulate(p, idea.signal, idea.params, idea.bps, idea.fill)
+        r = simulate(p, idea, idea.params)
         scored = start(p)
         daily = profile.daily_capacity(p, r.orders) if idea.kind == "stocks" else None
         for period in ("dev", "val"):
@@ -40,9 +40,12 @@ def report():
         years[name.split("_")[0]] = profile.yearly_sharpe(dates, net)
 
     annual = ["Net Sharpe by calendar year (first scored year may be partial).",
-              "Year" + "".join(f"{key:>9}" for key in years)]
+              f"Year  Idea  Days{'Net Sharpe [90%]':>23}"]
     for year in sorted(set().union(*years.values())):
-        annual.append(str(year) + "".join(f"{y[year]:9.2f}" if year in y else f"{'-':>9}" for y in years.values()))
+        for key, scores in years.items():
+            if year in scores:
+                days, s, interval = scores[year]
+                annual.append(f"{year}  {key:4}{days:6}{stats.format_sharpe(s, interval):>23}")
     return "\n".join(periods + [""] + history + [""] + annual) + "\n"
 
 

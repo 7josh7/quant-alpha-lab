@@ -18,11 +18,11 @@ for y in range(2001, 2021):
     print(f"{y:5}{len(g):6}{g.mean()*1e4:8.1f}{np.median(g)*1e4:8.1f}{stats.sharpe_text(g):>22}"
           f"{np.median(names[m]):7.0f}{np.median(big[m]):9.0%}{(pnl*at_ext).sum(1)[m].sum()/g.sum():15.0%}"
           f"  |  {used.sum():13}{e[used].mean()*1e4:8.1f}{stats.sharpe_text(e[used]):>24}")
-n = np.isfinite(p.open)
+n = np.isfinite(p.open[1:])
 print("Note: a trade filled at the day's best price is a winner by construction, so a high share there is a warning, not proof of bad data.")
 print("\nDays per year when over half of all stocks have open == previous close (stale opens):")
-stale = ((p.open == np.vstack([p.open[:1], p.close[:-1]])) & n).sum(1) / np.maximum(n.sum(1), 1)
-print({int(y): int((stale[yrs == y] > .5).sum()) for y in np.unique(yrs)})
+stale = ((p.open[1:] == p.close[:-1]) & n).sum(1) > n.sum(1) / 2
+print({int(y): int(stale[yrs[1:] == y].sum()) for y in np.unique(yrs)})
 for k in ("dev", "val"):
     m = data.mask(p.dates, k) & (np.arange(len(yrs)) >= 280); r = bt.run_open_to_close(p, wide, 5)
     print(f"{k} ({m.sum()} days) equal weight, 10+ a side, Sharpe [90%] "

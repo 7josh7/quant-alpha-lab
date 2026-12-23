@@ -101,10 +101,16 @@ def shock_drift(p, sigmas=3.0, hold=20, volume_mult=2.0, universe=300):
     g = np.abs(w).sum(1, keepdims=True)
     return w / np.maximum(g, 1.0)
 
+def average_liquid(p, n, returns=None):
+    """Mean return of the n stocks that were liquid at yesterday's close."""
+    was_liquid = _lag(liquid(p, n).astype(float)) == 1
+    r = close_returns(p) if returns is None else returns
+    return np.nanmean(np.where(was_liquid, r, np.nan), axis=1)
+
 def trailing_beta(p, lookback=252, universe=300):
     """Each stock's beta to the average liquid stock, over the last `lookback` days (at least 80% of them present)."""
-    r = close_returns(p); was_liquid = _lag(liquid(p, universe).astype(float)) == 1
-    m = np.nanmean(np.where(was_liquid, r, np.nan), axis=1, keepdims=True)
+    r = close_returns(p)
+    m = average_liquid(p, universe, r)[:, None]
     both = np.isfinite(r) & np.isfinite(m)
     x, y = np.where(both, m, np.nan), np.where(both, r, np.nan)
     mean = lambda z: _roll(z, lookback, "mean", int(.8 * lookback))

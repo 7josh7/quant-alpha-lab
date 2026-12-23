@@ -9,6 +9,8 @@ Educational research on historical data. Nothing here is a recommendation to tra
 Seven ideas and 28 settings were written down before testing (`alphalab/registry.py`). None passed.
 [The final review](docs/final-review.md) ranks the ideas from both books and says what comes next.
 Sharpe ratios below are annual, after costs of 5 bp one-way for stocks and 3 bp for ETFs unless marked gross.
+Break-even is the one-way trading cost the idea can cover after paying to borrow shares.
+A negative number means it loses money even if trading is free.
 
 Days count all scored trading days, including days with no trades. Brackets give a 90% confidence interval
 for each Sharpe assuming independent, normally distributed daily returns. Correlated returns or heavy tails
@@ -18,9 +20,9 @@ can make these intervals misleading.
 |---|---|---:|---:|---:|---|
 | H1 ETF trend, 12 months | dev | 1883 | 0.62 [0.01, 1.22] | 0.59 [-0.02, 1.19] | Negative net Sharpe in val |
 | | val | 1259 | -0.14 [-0.88, 0.59] | -0.20 [-0.93, 0.54] | |
-| H2 one-day stock reversal | dev | 3745 | 0.93 [0.51, 1.36] | -1.05 [-1.47, -0.62] | Breaks even at 2.4 bp in dev |
+| H2 one-day stock reversal | dev | 3745 | 0.93 [0.51, 1.36] | -1.05 [-1.47, -0.62] | Breaks even at 2.3 bp in dev |
 | | val | 1259 | 0.72 [-0.02, 1.45] | -1.34 [-2.08, -0.60] | |
-| H3 five-day stock reversal | dev | 3745 | 1.05 [0.63, 1.48] | 0.39 [-0.04, 0.82] | Breaks even at 8.4 bp in dev, less in val |
+| H3 five-day stock reversal | dev | 3745 | 1.05 [0.63, 1.48] | 0.39 [-0.04, 0.82] | Breaks even at 8.1 bp in dev, less in val |
 | | val | 1259 | 0.69 [-0.05, 1.43] | 0.09 [-0.65, 0.83] | |
 | H4 fade opening gaps | dev | 3745 | 3.08 [2.65, 3.51] | 2.09 [1.66, 2.52] | Decay, costs and uncertain fills |
 | | val | 1259 | 1.25 [0.51, 1.99] | 0.12 [-0.61, 0.86] | |
@@ -86,8 +88,9 @@ net return is positive. Days under water count consecutive closes below the prev
 | H4 | 63.2% | 1,308 | -2.21% / 24.80% | 7.60 / 2.47 |
 | H5 | 53.1% | 3,140 | 8.76% / -10.66% | 137.68 / 98.12 |
 | H6 | 43.9% | 4,854 | 5.17% / -8.19% | 103.32 / 50.59 |
+| H7 | 55.6% | 1,458 | 7.99% / -6.86% | 106.55 / 75.78 |
 
-Gross contributions are daily averages times 252. H1 charges longs and credits shorts for cash on positions held during the day.
+Gross contributions are daily averages times 252. H1 and H7 charge longs and credit shorts for cash on positions held during the day.
 On stock order days, capital is the amount at which any order first reaches 1% of that stock's average daily
 dollar volume over the previous 20 trading days. H4 counts entries only.
 
@@ -126,7 +129,7 @@ sides of each trade (QT ch. 3, Example 3.3). We cannot measure it from this file
 The environment lives in `.venv` (Python 3.12, from Anaconda). It does not touch your other environments.
 
     .venv\Scripts\activate                     # PowerShell; do this first in every new terminal
-    python -m pytest -n 4 tests                # 100 tests, including look-ahead tests
+    python -m pytest -n 4 tests                # 106 tests, including look-ahead tests
     python study1.py                           # the six ideas
     .venv/Scripts/python.exe profile_ideas.py  # rebuild results/profile.txt
     python study2.py                           # corrective AI

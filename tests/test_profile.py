@@ -1,6 +1,9 @@
 import unittest
 import numpy as np, pandas as pd
 from alphalab import backtest as bt, data, profile, stats
+from alphalab.registry import IDEAS, LATER_IDEAS
+
+EVERY_IDEA = {**IDEAS, **LATER_IDEAS}
 
 
 def panel(op, close):
@@ -11,6 +14,13 @@ def panel(op, close):
 
 
 class Profile(unittest.TestCase):
+    def test_break_even_keeps_borrowing_at_zero_trading_cost(self):
+        p = panel([100, 100, 100], [100, 100, 100])
+        r = bt.run(p, np.array([[-1.], [np.nan], [0.]]), 5, borrow_bps=252)
+        # One $100 sale, two days of borrowing at a cent each. Need a 2 bp rebate.
+        self.assertAlmostEqual(stats.summary(r, slice(None))["breakeven_bps"], -2)
+        np.testing.assert_allclose(r.borrow, [0, .0001, .0001])
+
     def test_cost_on_value_at_each_fill(self):
         p = panel([100, 100, 110], [100, 100, 110])
         for fill in ("next_open", "next_close"):
@@ -28,28 +38,26 @@ class Profile(unittest.TestCase):
             self.assertAlmostEqual(r.turnover[0], 2)
 
     def test_saved_report_covers_each_idea_and_scored_year(self):
-        from alphalab.registry import IDEAS
-
         lines = (data.ROOT / "results/profile.txt").read_text().splitlines()
-        for name in IDEAS:
+        for name in EVERY_IDEA:
             rows = [line.split() for line in lines if line.split()[:1] == [name]]
-            self.assertEqual([row[1] for row in rows[:2]], ["dev", "val"])
+            self.assertEqual([row[1] for row in rows[:2]], ["dev", "val"], name)
             self.assertEqual(len(rows), 3)  # Also one row for months and days under water.
         years = [line.split() for line in lines if line[:4].isdigit()]
-        self.assertEqual([int(row[0]) for row in years], list(range(2001, 2021)))
-        for row in years:
-            self.assertEqual(len(row), 1 + len(IDEAS))
+        for name, idea in EVERY_IDEA.items():
+            first = 2008 if idea.kind == "etfs" else 2001
+            scored = [int(row[0]) for row in years if row[1] == name.split("_")[0]]
+            self.assertEqual(scored, list(range(first, 2021)), name)
 
     @unittest.skipUnless((data.CACHE / "stocks_visible.npz").exists(), "split the data first")
     def test_h3_sides_add_to_gross_daily_and_in_both_periods(self):
-        from alphalab.registry import IDEAS
         from study1 import simulate, start
         from profile_ideas import period_row
 
         p = data.load("stocks")
         name = "H3_reversal_5d"
         idea = IDEAS[name]
-        r = simulate(p, idea.signal, idea.params, idea.bps, idea.fill)
+        r = simulate(p, idea, idea.params)
         np.testing.assert_allclose(r.sides.sum(1), r.gross, atol=1e-12)
         daily = profile.daily_capacity(p, r.orders)
         for period in ("dev", "val"):
@@ -125,4 +133,4 @@ class Profile(unittest.TestCase):
         net = np.array([0, .01, .02, -.02, -.01, 0])
         years = profile.yearly_sharpe(dates, net)
         self.assertEqual(list(years), [2019, 2020])
-        np.testing.assert_allclose(list(years.values()), [15.874508, -15.874508])
+        np.testing.assert_allclose([s for days, s, interval in years.values()], [15.874508, -15.874508])

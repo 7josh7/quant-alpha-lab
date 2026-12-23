@@ -70,6 +70,7 @@ def deflated_sharpe(r, trial_sharpes):
 def summary(res, m):
     n, g = res.net[m], res.gross[m]
     traded = (res.traded if res.traded is not None else res.turnover)[m].mean()
+    borrow = res.borrow[m].mean() if res.borrow is not None else 0
     net, net_90 = sharpe_with_interval(n)
     gross, gross_90 = sharpe_with_interval(g)
     return {"sharpe_gross": gross, "sharpe_gross_90": gross_90,
@@ -77,5 +78,5 @@ def summary(res, m):
             "ann_net": float(n.mean() * DAYS),
             "ann_vol": float(n.std(ddof=1) * np.sqrt(DAYS)), "t": tstat(n), "maxdd": max_drawdown(n),
             "turnover_day": float(res.turnover[m].mean()),
-            "breakeven_bps": float(g.mean() / traded * 1e4) if traded > 0 else float("nan"),
+            "breakeven_bps": float((g.mean() - borrow) / traded * 1e4) if traded > 0 else float("nan"),
             "days": len(n)}

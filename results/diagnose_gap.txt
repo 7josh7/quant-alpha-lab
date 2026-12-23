@@ -23,6 +23,6 @@ Gross results. Equal weight uses only days with 10+ names a side.
 Note: a trade filled at the day's best price is a winner by construction, so a high share there is a warning, not proof of bad data.
 
 Days per year when over half of all stocks have open == previous close (stale opens):
-{2000: 1, 2001: 0, 2002: 0, 2003: 0, 2004: 0, 2005: 0, 2006: 0, 2007: 0, 2008: 0, 2009: 0, 2010: 0, 2011: 0, 2012: 0, 2013: 0, 2014: 0, 2015: 0, 2016: 0, 2017: 0, 2018: 0, 2019: 0, 2020: 0}
+{2000: 0, 2001: 0, 2002: 0, 2003: 0, 2004: 0, 2005: 0, 2006: 0, 2007: 0, 2008: 0, 2009: 0, 2010: 0, 2011: 0, 2012: 0, 2013: 0, 2014: 0, 2015: 0, 2016: 0, 2017: 0, 2018: 0, 2019: 0, 2020: 0}
 dev (3745 days) equal weight, 10+ a side, Sharpe [90%] net at 5bp 0.84 [0.42, 1.27], gross 1.09 [0.67, 1.52]
 val (1259 days) equal weight, 10+ a side, Sharpe [90%] net at 5bp 0.53 [-0.21, 1.26], gross 0.89 [0.16, 1.63]

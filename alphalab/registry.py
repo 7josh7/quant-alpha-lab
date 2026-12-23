@@ -15,6 +15,7 @@ class Idea(NamedTuple):
     near: list
     direction: str
     reason: str
+    excess: bool = False
 
 
 def registry(entries):
@@ -32,7 +33,7 @@ def registry(entries):
 IDEAS = registry({
  "H1_etf_trend": Idea("Slow reaction to news makes asset-class trends persist for months.",
     "etfs", s.etf_trend, dict(lookback=252), 3, "next_close", [dict(lookback=63), dict(lookback=126), dict(lookback=189)],
-    "little", "Both sides trade funds. Hindsight enters through which funds we chose."),
+    "little", "Both sides trade funds. Hindsight enters through which funds we chose.", excess=True),
  "H2_reversal_1d": Idea("Yesterday's losers were pushed down by impatient sellers and bounce.",
     "stocks", s.reversal_1d, dict(universe=300), 5, "next_open", [dict(universe=150), dict(universe=500)],
     "flatters", "Longs avoid big bets on collapsing firms, likely outweighing short losses on rising future entrants."),
@@ -85,5 +86,5 @@ LATER_IDEAS = registry({
  "H7_calm_minus_wild": Idea("Investors who cannot borrow overpay for risky stocks, so calm ones earn more for their risk.",
     "stocks", s.calm_minus_wild, dict(lookback=252, universe=300), 5, "next_open",
     [dict(lookback=126), dict(lookback=504), dict(universe=150), dict(universe=500)],
-    "hurts", "The short side misses wild firms that failed and includes wild ones that later grew into the index."),
+    "hurts", "The short side misses wild firms that failed and includes wild ones that later grew into the index.", excess=True),
 })

@@ -33,4 +33,4 @@ def winning_months(dates, net):
 
 
 def yearly_sharpe(dates, net):
-    return {year: stats.sharpe(r) for year, r in pd.Series(net).groupby(dates.year)}
+    return {year: (len(r), *stats.sharpe_with_interval(r)) for year, r in pd.Series(net).groupby(dates.year)}

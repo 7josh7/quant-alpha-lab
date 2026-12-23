@@ -1,4 +1,4 @@
-"""Study 1: test every registered idea on dev and validation data. Never touches the holdout.
+"""Study 1: test the first six ideas on dev and validation data. Never touches the holdout.
 Run:  python study1.py"""
 import json, warnings
 import numpy as np
@@ -8,15 +8,15 @@ from alphalab.registry import IDEAS
 warnings.filterwarnings("ignore", message="Mean of empty slice")
 
 
-def simulate(panel, f, kw, bps, fill):
-    w = f(panel, **kw)
-    if fill == "open_to_close": return bt.run_open_to_close(panel, w, bps)
-    return bt.run(panel, w, bps, fill=fill, excess=(fill == "next_close"))
+def simulate(panel, idea, kw):
+    w = idea.signal(panel, **kw)
+    if idea.fill == "open_to_close": return bt.run_open_to_close(panel, w, idea.bps)
+    return bt.run(panel, w, idea.bps, fill=idea.fill, excess=idea.excess)
 
 
-def one(kind, f, kw, bps, fill):
+def one(idea, kw):
     warnings.filterwarnings("ignore", message="Mean of empty slice")
-    return simulate(data.load(kind), f, kw, bps, fill)
+    return simulate(data.load(idea.kind), idea, kw)
 
 
 def start(panel):                       # skip the warm-up year so every idea is scored on the same days
@@ -27,7 +27,7 @@ if __name__ == "__main__":
     panels = {k: data.load(k) for k in ("etfs", "stocks")}
     rows, series = [], {}
     jobs = [(idea, {**idea.params, **k}) for idea in IDEAS.values() for k in [idea.params] + idea.near]
-    done = Parallel(n_jobs=6)(delayed(one)(idea.kind, idea.signal, k, idea.bps, idea.fill) for idea, k in jobs)
+    done = Parallel(n_jobs=6)(delayed(one)(idea, k) for idea, k in jobs)
     done = iter(done)
     for name, idea in IDEAS.items():
         p = panels[idea.kind]
