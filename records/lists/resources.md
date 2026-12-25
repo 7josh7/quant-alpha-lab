@@ -18,14 +18,50 @@ and since when, because only the years after publication are a fair test.
 
 ### Quantocracy
 
-A daily list of new posts from trading research blogs. Of the table's other links that I tried, the magazine's site no
-longer answers and the Godot Finance address now leads to an unrelated currency-trading site.
+A daily list of new posts from trading research blogs. The table names its Twitter account; this is its website.
 
 - Source: QT ch. 2, Table 2.1 ([record](../qt-02.md))
 - Helps with: strategy
 - Kind: website
 - Access: free
 - Link: https://quantocracy.com
+- Link status: works
+
+### SSRN
+
+Early versions of finance papers, searchable by title and abstract. Use it to read the paper behind an idea: which years it
+tested, what costs it charged, and when it became public. Papers here need not have been reviewed by anyone.
+
+- Source: QT ch. 2, Table 2.1 ([record](../qt-02.md))
+- Helps with: strategy
+- Kind: website
+- Access: free
+- Link: https://www.ssrn.com
+- Link status: works
+
+### Flirting with Models
+
+Long interviews with people who build and run quantitative strategies, still active in December 2026. The company's older
+research blog is at https://blog.thinknewfound.com; its last post is from August 2023. The host sells funds, so treat both
+as a source of ideas, not evidence.
+
+- Source: QT ch. 2, Table 2.1 (the link there now shows only the fund company; this is the show's own site) ([record](../qt-02.md))
+- Helps with: both
+- Kind: website
+- Access: free
+- Link: https://www.flirtingwithmodels.com
+- Link status: works
+
+### The author's blog
+
+Posts by the author of QT, who also co-wrote HOAIT. Look here for later views on a topic from either book. The newest post
+found is from November 2025. The author also sells services, so check any claim about them.
+
+- Source: QT ch. 2, Table 2.1 ([record](../qt-02.md))
+- Helps with: both
+- Kind: website
+- Access: free
+- Link: https://epchan.blogspot.com
 - Link status: works
 
 ### Sharadar US stock prices
