@@ -79,3 +79,12 @@ first_seen,script,prices,positions
 2026-12-23,same.py (outside),stocks,
 2026-12-23,quantconnect/rehearsal_data.py,stocks,
 2026-12-23,ranks.py (outside),stocks,
+2026-12-25,winrate_check.py (outside),etfs,
+2026-12-25,winrate_check.py (outside),stocks,
+2026-12-25,winrate_check.py (outside),etfs,a1352a2ce90e
+2026-12-25,winrate_check.py (outside),stocks,18537cda764c
+2026-12-25,winrate_check.py (outside),stocks,42f65f36df33
+2026-12-25,winrate_check.py (outside),stocks,ead37a4788c3
+2026-12-25,winrate_check.py (outside),stocks,eb8974aae934
+2026-12-25,winrate_check.py (outside),stocks,b28a0bb47915
+2026-12-25,winrate_check.py (outside),stocks,8b09dffd3a02
