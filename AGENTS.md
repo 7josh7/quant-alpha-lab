@@ -32,6 +32,13 @@ If the user is working through a lesson, let them try before giving its answer.
 The ticket is done when that comment shows the failing line of each test, every review finding with what became of it, and
 every result that moved. A skipped step is named there with its reason, and the user is told.
 
+## Recording resources
+
+Record every outside resource you meet, in a book or elsewhere: a site, tool, dataset, paper or book. Record it even if we will
+not use it, and say why not. Check its own pages first. It goes in the record of the chapter that names it, as an accepted
+`Resource`. If no chapter does, use the closest chapter and write in `Source` where it was found. Then run
+`python -m alphalab.records`.
+
 ## Choosing ideas
 
 Rank by `docs/ranking-ideas.md`, which also says what must happen before a test and before the holdout.

@@ -20,7 +20,9 @@ HOAIT is `learning.oreilly.com/library/view/hands-on-ai-trading/9781394268436/c0
 64,000 characters; take the rest section by section, or from the user's own copy if the session has one. If a sign-in or
 CAPTCHA appears, stop and tell the user. Include code, tables and figures.
 
-Done when every section was read or is named under "Not read".
+List every outside resource the unit names as you go: in the text, tables, code, notes and references.
+
+Done when every section was read or is named under "Not read", and the resource list is complete.
 
 ## 3. Audit the evidence
 
@@ -38,7 +40,8 @@ Done when each main result is confirmed, contradicted, or marked as something yo
 - Own words, short plain sentences, terms defined at first use. The repo is public.
 - A lesson's question must stay unanswered anywhere above "Answers". If a claim would give it away, point to the lesson.
 - Try the exercise yourself, without the holdout, and put its result with the answers.
-- Leave out what the lab already does. About 12 entries is plenty; an empty type is a good result.
+- Leave out what the lab already does. About 12 entries is plenty; an empty type is a good result. Resources are the exception:
+  record every one (`AGENTS.md`, "Recording resources"), and they do not count towards the 12.
 
 ## 5. Judge it
 
@@ -47,7 +50,7 @@ The user has delegated this. Take a fresh look at each entry as its critic:
 | Accept when | Otherwise |
 |---|---|
 | The source says it, and its numbers were recomputed | Fix it or reject it |
-| It would change the platform, a test, or which ideas we try | Reject it |
+| It would change the platform, a test, or which ideas we try (not asked of a resource) | Reject it |
 | A strategy idea has a cause that could still hold today, after costs | Reject it |
 
 Add `Rejected: <reason>` to the text of a rejected entry. Under the title, say who judged the record and when.
